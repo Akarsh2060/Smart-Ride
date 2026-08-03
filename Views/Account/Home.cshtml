@@ -1,0 +1,433 @@
+@{
+    Layout = null;
+    ViewData["Title"] = "SmartRide - Move the Way You Want";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SmartRide - Move the Way You Want</title>
+    <meta name="description" content="SmartRide - Book rides instantly or schedule for later. Safe, affordable, and reliable.">
+    <link href="https://fonts.googleapis.com/css2?family=UberMove:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --black: #000000;
+            --white: #ffffff;
+            --gray-50: #f8f8f8;
+            --gray-100: #eeeeee;
+            --gray-200: #e0e0e0;
+            --gray-400: #9e9e9e;
+            --gray-600: #616161;
+            --gray-800: #212121;
+            --accent: #276EF1;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--white);
+            color: var(--black);
+            overflow-x: hidden;
+        }
+
+        /* NAV */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; height: 64px;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--gray-100);
+        }
+        .nav-logo {
+            font-size: 1.5rem; font-weight: 700; color: var(--black);
+            text-decoration: none; letter-spacing: -0.5px;
+        }
+        .nav-logo span { font-weight: 300; }
+        .nav-links { display: flex; gap: 8px; align-items: center; }
+        .nav-link-item {
+            padding: 10px 16px; border-radius: 8px; font-size: 0.9rem;
+            font-weight: 500; color: var(--gray-800); text-decoration: none;
+            transition: background 0.2s;
+        }
+        .nav-link-item:hover { background: var(--gray-100); }
+        .nav-btn-login {
+            padding: 10px 20px; border-radius: 50px; font-size: 0.9rem;
+            font-weight: 600; color: var(--black); text-decoration: none;
+            border: 1.5px solid var(--black); transition: all 0.2s;
+        }
+        .nav-btn-login:hover { background: var(--black); color: var(--white); }
+        .nav-btn-signup {
+            padding: 10px 20px; border-radius: 50px; font-size: 0.9rem;
+            font-weight: 600; color: var(--white); background: var(--black);
+            text-decoration: none; transition: all 0.2s;
+        }
+        .nav-btn-signup:hover { background: var(--gray-800); }
+
+        /* HERO */
+        .hero {
+            display: grid; grid-template-columns: 420px 1fr;
+            min-height: 100vh; padding-top: 64px;
+        }
+        .hero-panel {
+            padding: 48px 40px; background: var(--white);
+            display: flex; flex-direction: column; justify-content: center;
+            border-right: 1px solid var(--gray-100);
+            position: relative; z-index: 10;
+        }
+        .hero-panel h1 {
+            font-size: 2.4rem; font-weight: 700; line-height: 1.15;
+            letter-spacing: -1px; margin-bottom: 32px; color: var(--black);
+        }
+        .tab-row {
+            display: flex; gap: 8px; margin-bottom: 24px;
+        }
+        .tab-pill {
+            padding: 8px 18px; border-radius: 50px; font-size: 0.85rem;
+            font-weight: 600; cursor: pointer; border: 1.5px solid var(--black);
+            background: var(--black); color: var(--white); transition: all 0.2s;
+            text-decoration: none;
+        }
+        .tab-pill.outline {
+            background: transparent; color: var(--black);
+        }
+        .tab-pill:hover { opacity: 0.85; }
+
+        /* INPUT PANEL */
+        .location-box {
+            background: var(--gray-50); border-radius: 16px; padding: 8px;
+            margin-bottom: 16px; border: 1px solid var(--gray-200);
+            transition: border-color 0.2s;
+        }
+        .location-box:focus-within { border-color: var(--black); }
+        .loc-field {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 12px; cursor: pointer; position: relative;
+        }
+        .loc-field:not(:last-child) { border-bottom: 1px solid var(--gray-200); }
+        .loc-icon {
+            width: 10px; height: 10px; border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .loc-icon.pickup { background: var(--black); }
+        .loc-icon.dest { background: var(--black); border-radius: 2px; }
+        .loc-input {
+            flex: 1; border: none; background: transparent; font-size: 0.95rem;
+            font-family: 'Inter', sans-serif; color: var(--black); outline: none;
+        }
+        .loc-input::placeholder { color: var(--gray-400); }
+        .loc-divider {
+            width: 1px; background: var(--gray-200);
+            height: 24px; margin-left: 16px; flex-shrink: 0;
+        }
+        .suggestion-dropdown {
+            position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+            background: white; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            z-index: 200; max-height: 220px; overflow-y: auto;
+            border: 1px solid var(--gray-200);
+        }
+        .suggestion-item {
+            padding: 12px 16px; cursor: pointer; font-size: 0.88rem;
+            color: var(--gray-800); border-bottom: 1px solid var(--gray-100);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .suggestion-item:last-child { border-bottom: none; }
+        .suggestion-item:hover { background: var(--gray-50); }
+
+        .row-selects { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+        .select-box {
+            display: flex; align-items: center; gap: 8px;
+            background: var(--gray-50); border: 1px solid var(--gray-200);
+            border-radius: 12px; padding: 12px 14px; cursor: pointer;
+            position: relative; font-size: 0.88rem; font-weight: 500; color: var(--gray-800);
+        }
+        .select-box select {
+            border: none; background: transparent; font-size: 0.88rem;
+            font-family: 'Inter', sans-serif; color: var(--gray-800);
+            outline: none; width: 100%; cursor: pointer;
+        }
+
+        .fare-row {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--gray-50); border-radius: 12px; padding: 14px 18px;
+            margin-bottom: 16px; border: 1px solid var(--gray-200);
+        }
+        .fare-label { font-size: 0.85rem; color: var(--gray-600); font-weight: 500; }
+        .fare-value { font-size: 1.2rem; font-weight: 700; color: var(--black); }
+        .fare-km { font-size: 0.82rem; color: var(--gray-400); margin-top: 2px; }
+
+        .btn-search {
+            width: 100%; padding: 16px; border-radius: 12px;
+            background: var(--black); color: var(--white);
+            font-size: 1rem; font-weight: 600; border: none;
+            cursor: pointer; transition: all 0.2s; font-family: 'Inter', sans-serif;
+        }
+        .btn-search:hover { background: var(--gray-800); transform: translateY(-1px); }
+        .btn-search:disabled { background: var(--gray-200); color: var(--gray-400); cursor: not-allowed; transform: none; }
+
+        /* SEARCHING STATE */
+        #searchingPanel {
+            text-align: center; padding: 32px 0;
+        }
+        .spinner-ring {
+            width: 56px; height: 56px; border-radius: 50%;
+            border: 3px solid var(--gray-200);
+            border-top-color: var(--black);
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 20px auto;
+        }
+        @@keyframes spin { to { transform: rotate(360deg); } }
+        .timer-display {
+            font-size: 2rem; font-weight: 700; color: var(--black); margin: 8px 0;
+        }
+        .btn-cancel-search {
+            margin-top: 16px; padding: 12px 32px; border-radius: 50px;
+            border: 1.5px solid var(--black); background: transparent;
+            font-size: 0.9rem; font-weight: 600; cursor: pointer;
+            font-family: 'Inter', sans-serif; transition: all 0.2s;
+        }
+        .btn-cancel-search:hover { background: var(--black); color: white; }
+
+        /* DRIVER ACCEPTED CARD */
+        #driverInfoContainer .driver-card {
+            border: 1.5px solid var(--black); border-radius: 16px; padding: 20px;
+            margin-top: 16px;
+        }
+        .driver-avatar {
+            width: 52px; height: 52px; border-radius: 50%;
+            background: var(--gray-100); display: flex; align-items: center;
+            justify-content: center; font-size: 1.5rem; flex-shrink: 0;
+        }
+        .eta-tag {
+            background: #eefbef; color: #1a7d2e; font-size: 0.82rem;
+            font-weight: 600; border-radius: 50px; padding: 4px 12px;
+        }
+
+        /* CAB SELECTION */
+        .cab-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+        .cab-card {
+            border: 1.5px solid var(--gray-200); border-radius: 12px;
+            padding: 14px 10px; text-align: center; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .cab-card:hover { border-color: var(--black); }
+        .cab-card.active { border-color: var(--black); background: var(--black); color: white; }
+        .cab-card .cab-icon { font-size: 1.6rem; margin-bottom: 6px; display: block; }
+        .cab-card .cab-name { font-size: 0.78rem; font-weight: 600; }
+        .cab-card .cab-rate { font-size: 0.72rem; color: var(--gray-400); margin-top: 2px; }
+        .cab-card.active .cab-rate { color: rgba(255,255,255,0.6); }
+
+        /* MAP */
+        .hero-map { position: relative; }
+        #map { height: 100%; width: 100%; min-height: calc(100vh - 64px); }
+        .maplibregl-ctrl-attrib,.maplibregl-ctrl-logo { display: none !important; }
+        .map-locate-btn {
+            position: absolute; bottom: 80px; right: 20px; z-index: 500;
+            width: 44px; height: 44px; border-radius: 50%;
+            background: white; border: none; box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 1.1rem; transition: all 0.2s;
+        }
+        .map-locate-btn:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.2); }
+
+        /* ROLE CARDS on bottom */
+        .role-strip {
+            background: var(--gray-50); border-top: 1px solid var(--gray-100);
+            padding: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+        }
+        .role-strip-card {
+            background: white; border-radius: 16px; padding: 24px;
+            border: 1px solid var(--gray-200); text-decoration: none; color: var(--black);
+            transition: all 0.25s; display: block;
+        }
+        .role-strip-card:hover {
+            border-color: var(--black); color: var(--black);
+            transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        }
+        .role-strip-card .icon { font-size: 1.8rem; margin-bottom: 14px; display: block; }
+        .role-strip-card h5 { font-weight: 700; margin-bottom: 6px; }
+        .role-strip-card p { font-size: 0.85rem; color: var(--gray-600); }
+        .role-strip-card .arrow { font-size: 1rem; margin-top: 16px; display: block; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a class="nav-logo" href="#">Smart<span>Ride</span></a>
+    <div class="nav-links">
+        <a class="nav-link-item" asp-controller="Account" asp-action="Login">Log in</a>
+        <a class="nav-btn-signup" asp-controller="Account" asp-action="Register">Sign up</a>
+    </div>
+</nav>
+
+<div class="hero">
+    <!-- LEFT PANEL -->
+    <div class="hero-panel">
+        <h1>Move the way you want</h1>
+
+        <div class="tab-row">
+            <a class="tab-pill" asp-controller="Account" asp-action="Login">Book a Trip</a>
+        </div>
+
+        <div class="location-box">
+            <div class="loc-field">
+                <span class="loc-icon pickup"></span>
+                <input type="text" class="loc-input" id="pickup" placeholder="Pick-up location" autocomplete="off" />
+                <button onclick="locateUser()" title="Use current location" style="background:none; border:none; cursor:pointer; color:var(--gray-400); font-size:1.1rem; padding: 2px;"><i class="bi bi-crosshair2"></i></button>
+                <div id="pickupSuggestions" class="suggestion-dropdown d-none"></div>
+            </div>
+            <div class="loc-field">
+                <span class="loc-icon dest" style="border-radius:2px;"></span>
+                <input type="text" class="loc-input" id="destination" placeholder="Drop-off location" autocomplete="off" />
+                <div id="destSuggestions" class="suggestion-dropdown d-none"></div>
+            </div>
+        </div>
+
+        <div class="row-selects">
+            <div class="select-box">
+                <i class="bi bi-clock"></i>
+                <select id="rideTime">
+                    <option>Pick up now</option>
+                    <option>Schedule for later</option>
+                </select>
+            </div>
+            <div class="select-box">
+                <i class="bi bi-person"></i>
+                <select id="seats">
+                    <option value="1">For me (1)</option>
+                    <option value="2">2 Passengers</option>
+                    <option value="3">3 Passengers</option>
+                    <option value="4">4 Passengers</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="fare-row" id="fareRow" style="display:none!important;">
+            <div>
+                <div class="fare-label">Estimated Fare</div>
+                <div class="fare-km" id="distanceDisplay">— km</div>
+            </div>
+            <div class="fare-value" id="totalFareDisplay">₹—</div>
+        </div>
+
+        <a class="btn-search" asp-controller="Account" asp-action="Login">Search</a>
+
+        <div style="margin-top: 20px; text-align: center;">
+            <p style="font-size:0.82rem; color: var(--gray-400);">
+                New to SmartRide? <a asp-controller="Account" asp-action="Register" style="color:var(--black); font-weight:600;">Create account</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- RIGHT MAP -->
+    <div class="hero-map">
+        <div id="map"></div>
+        <button class="map-locate-btn" onclick="locateUser()" title="Use current location">
+            <i class="bi bi-crosshair2"></i>
+        </button>
+    </div>
+</div>
+
+<!-- ROLE STRIP -->
+<div class="role-strip">
+    <a class="role-strip-card" asp-controller="Account" asp-action="Login">
+        <span class="icon"><i class="bi bi-person"></i></span>
+        <h5>Passenger</h5>
+        <p>Book private or shared rides instantly. Track your driver in real time.</p>
+        <span class="arrow">→</span>
+    </a>
+    <a class="role-strip-card" asp-controller="Account" asp-action="Login">
+        <span class="icon"><i class="bi bi-car-front"></i></span>
+        <h5>Driver</h5>
+        <p>Accept ride requests, earn money, and view your performance.</p>
+        <span class="arrow">→</span>
+    </a>
+    <a class="role-strip-card" asp-controller="Account" asp-action="Login">
+        <span class="icon"><i class="bi bi-shield-lock"></i></span>
+        <h5>Admin Portal</h5>
+        <p>Manage drivers, verify documents, monitor rides and fares.</p>
+        <span class="arrow">→</span>
+    </a>
+</div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="/js/smartride-map.js"></script>
+<script src="/js/testing-location.js"></script>
+<script>
+    var map = SmartRideMap.createMapLibre('map', { center: [76.9366, 8.5241], zoom: 13 });
+    var pickupMarker = null;
+
+    function locateUser() {
+        if (!SmartRideLocation.isTestingActive() && !navigator.geolocation) return;
+        SmartRideLocation.getCurrentPosition(function(pos) {
+            var lat = pos.coords.latitude, lng = pos.coords.longitude;
+            map.flyTo({ center: [lng, lat], zoom: 15, duration: 800 });
+            if (pickupMarker) { pickupMarker.remove(); pickupMarker = null; }
+            pickupMarker = SmartRideMap.addPickupMarker(map, [lng, lat]);
+            fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lng,
+                  { headers: { 'Accept-Language': 'en' } })
+                .then(function(r) { return r.json(); })
+                .then(function(d) {
+                    var a = d.address || {};
+                    document.getElementById('pickup').value =
+                        (a.road || a.suburb || d.display_name.split(',')[0]) +
+                        (a.city || a.town ? ', ' + (a.city || a.town) : '');
+                });
+        });
+    }
+
+    var _suggTimers = {};
+    function getSuggestions(query, listId) {
+        clearTimeout(_suggTimers[listId]);
+        var el = document.getElementById(listId);
+        if (query.length < 2) { el.classList.add('d-none'); return; }
+        _suggTimers[listId] = setTimeout(function() {
+            var c = map.getCenter();
+            var vb = '&viewbox=' + (c.lng - 0.3) + ',' + (c.lat + 0.3) + ',' + (c.lng + 0.3) + ',' + (c.lat - 0.3) + '&bounded=0';
+            fetch('https://nominatim.openstreetmap.org/search?format=json&q=' + encodeURIComponent(query) + '&limit=5' + vb,
+                  { headers: { 'Accept-Language': 'en' } })
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    el.innerHTML = '';
+                    if (!data.length) { el.classList.add('d-none'); return; }
+                    data.forEach(function(item) {
+                        var div = document.createElement('div');
+                        div.className = 'suggestion-item';
+                        var a = item.address || {};
+                        var name = a.road || a.suburb || item.display_name.split(',')[0];
+                        var city = a.city || a.town || a.village || '';
+                        div.innerHTML = '<i class="bi bi-geo-alt" style="color:#999"></i> ' + name + (city ? ', ' + city : '');
+                        var inp = listId === 'pickupSuggestions' ? 'pickup' : 'destination';
+                        div.onclick = function() {
+                            document.getElementById(inp).value = div.textContent.trim();
+                            el.classList.add('d-none');
+                            // Place a marker for pickup selection
+                            if (inp === 'pickup') {
+                                var lat = parseFloat(item.lat), lng = parseFloat(item.lon);
+                                if (pickupMarker) { pickupMarker.remove(); pickupMarker = null; }
+                                pickupMarker = SmartRideMap.addPickupMarker(map, [lng, lat]);
+                                map.flyTo({ center: [lng, lat], zoom: 14, duration: 600 });
+                            }
+                        };
+                        el.appendChild(div);
+                    });
+                    el.classList.remove('d-none');
+                });
+        }, 280);
+    }
+
+    document.getElementById('pickup').addEventListener('input', function(e) { getSuggestions(e.target.value, 'pickupSuggestions'); });
+    document.getElementById('destination').addEventListener('input', function(e) { getSuggestions(e.target.value, 'destSuggestions'); });
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.loc-field'))
+            document.querySelectorAll('.suggestion-dropdown').forEach(function(d) { d.classList.add('d-none'); });
+    });
+
+    document.addEventListener('DOMContentLoaded', function() { locateUser(); });
+</script>
+
+</body>
+</html>

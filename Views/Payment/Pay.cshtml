@@ -1,0 +1,263 @@
+@model SmartRide.Controllers.PayViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="/logo/favicon.ico" sizes="any" />
+    <title>SmartRide - Pay Driver</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <script src="/js/smartride-map.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box }
+        :root { --black:#000; --white:#fff; --g50:#f8f8f8; --g200:#e0e0e0; --g400:#9e9e9e; --g600:#616161; --green:#16a34a; --green-light:#dcfce7; --red:#dc2626; --red-light:#fef2f2 }
+        body { font-family:'Inter',sans-serif; background:var(--g50); min-height:100vh; display:flex; flex-direction:column }
+        nav { display:flex; align-items:center; padding:0 40px; height:60px; background:var(--white); border-bottom:1px solid #eee }
+        .nav-logo { font-size:1.25rem; font-weight:700; text-decoration:none; color:var(--black) }
+        .page { flex:1; display:flex; align-items:center; justify-content:center; padding:40px 20px }
+        .card { background:var(--white); border-radius:20px; padding:36px; width:100%; max-width:440px; border:1px solid var(--g200) }
+        .banner { background:var(--green-light); border:1px solid #bbf7d0; border-radius:10px; padding:12px 14px; font-size:.85rem; font-weight:600; color:#166534; margin-bottom:20px; display:flex; gap:8px; align-items:center }
+        h1 { font-size:1.5rem; font-weight:700; margin-bottom:4px }
+        .subtitle { font-size:.88rem; color:var(--g600); margin-bottom:20px }
+        .amount-box { text-align:center; margin-bottom:20px }
+        .amount-label { font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--g400) }
+        .amount { font-size:2.4rem; font-weight:800; letter-spacing:-1px }
+        .pay-tabs { display:flex; gap:8px; margin-bottom:16px }
+        .pay-tab { flex:1; padding:9px; border-radius:10px; border:1.5px solid var(--g200); background:var(--white); font-size:.8rem; font-weight:700; cursor:pointer; font-family:inherit }
+        .pay-tab.active { background:var(--black); color:var(--white); border-color:var(--black) }
+        .pay-panel { display:none }
+        .pay-panel.active { display:block }
+        .qr-wrap { background:var(--g50); border:1.5px solid var(--g200); border-radius:14px; padding:18px; text-align:center; margin-bottom:12px }
+        .qr-wrap img { width:200px; height:200px; border-radius:10px }
+        .btn-secondary { width:100%; padding:10px; border-radius:10px; border:1.5px solid var(--g200); background:var(--white); font-size:.85rem; font-weight:600; cursor:pointer; font-family:inherit; margin-bottom:8px }
+        .btn-primary { width:100%; padding:14px; border-radius:12px; background:var(--black); color:var(--white); font-size:.95rem; font-weight:600; border:none; cursor:pointer; font-family:inherit; margin-top:8px }
+        .btn-primary:disabled { background:var(--g400); cursor:not-allowed }
+        .upi-box { background:var(--g50); border:1.5px dashed var(--g200); border-radius:12px; padding:14px; margin-bottom:10px }
+        .upi-row { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px }
+        .upi-id { font-size:.95rem; font-weight:700; word-break:break-all }
+        .upi-input { width:100%; padding:10px 12px; border-radius:10px; border:1.5px solid var(--g200); font-size:.88rem; font-family:inherit; display:none }
+        .tip-section { border-top:1px solid #eee; padding-top:16px; margin-top:16px }
+        .tip-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px }
+        .tip-presets { display:flex; gap:8px; margin-bottom:8px }
+        .tip-btn { flex:1; padding:8px; border-radius:10px; border:1.5px solid var(--g200); background:var(--white); font-size:.85rem; font-weight:600; cursor:pointer; font-family:inherit }
+        .tip-btn.sel { background:var(--black); color:var(--white); border-color:var(--black) }
+        .tip-custom { width:100%; padding:10px 12px; border-radius:10px; border:1.5px solid var(--g200); font-size:.85rem; font-family:inherit }
+        .alert-err { background:var(--red-light); color:var(--red); border:1px solid #fecaca; border-radius:10px; padding:10px 14px; font-size:.83rem; margin-top:12px; display:none }
+        .alert-ok { background:var(--green-light); color:var(--green); border:1px solid #bbf7d0; border-radius:10px; padding:10px 14px; font-size:.83rem; margin-top:12px; display:none }
+        .hint { font-size:.72rem; color:var(--g400); text-align:center; margin-top:4px }
+        .btn-sm { padding:5px 10px; border-radius:8px; border:1.5px solid var(--g200); background:var(--white); font-size:.72rem; font-weight:600; cursor:pointer; font-family:inherit }
+        .verify-row { display:none; gap:8px; align-items:center; margin-top:8px }
+        .verify-msg { font-size:.75rem }
+    </style>
+</head>
+<body>
+    <nav><a class="nav-logo" href="/">SmartRide</a></nav>
+    <div class="page">
+        <div class="card">
+            <div class="banner"><i class="bi bi-check-circle-fill"></i> Trip completed — send payment to your driver</div>
+            <h1>Pay Driver</h1>
+            <p class="subtitle">Driver: <strong>@Model.DriverName</strong></p>
+
+            <div class="amount-box">
+                <div class="amount-label">You Pay</div>
+                <div class="amount" id="totalDisplay">₹@Model.Amount.ToString("0.##")</div>
+            </div>
+
+            <div class="pay-tabs">
+                <button type="button" class="pay-tab active" data-tab="scan">Scan / URL</button>
+                <button type="button" class="pay-tab" data-tab="upi">UPI ID</button>
+            </div>
+
+            <div id="panelScan" class="pay-panel active">
+                <div class="qr-wrap">
+                    <img id="qrImg" src="" alt="Pay driver UPI QR" />
+                    <div class="hint" style="margin-top:10px">Scan with GPay · PhonePe · Paytm to pay driver</div>
+                </div>
+                <button type="button" class="btn-secondary" id="btnCopyUrl">Copy Payment URL</button>
+                <div class="hint">Paste URL in browser if scan fails</div>
+            </div>
+
+            <div id="panelUpi" class="pay-panel">
+                <div class="upi-box">
+                    <div class="upi-row">
+                        <span style="font-size:.7rem;font-weight:700;text-transform:uppercase;color:var(--g400)">Driver UPI ID</span>
+                        <button type="button" class="btn-sm" id="btnUpiEdit">Edit</button>
+                    </div>
+                    <div class="upi-id" id="upiDisplay">@(string.IsNullOrWhiteSpace(Model.UpiId) ? "Not set" : Model.UpiId)</div>
+                    <input type="text" class="upi-input" id="upiInput" value="@Model.UpiId" placeholder="driver@upi" />
+                    <div class="verify-row" id="verifyRow">
+                        <button type="button" class="btn-sm" id="btnVerify" style="background:#000;color:#fff;border-color:#000">Verify</button>
+                        <span class="verify-msg" id="verifyMsg"></span>
+                    </div>
+                </div>
+                <button type="button" class="btn-secondary" id="btnCopyUpi">Copy UPI ID</button>
+                <button type="button" class="btn-secondary" id="btnOpenUpi" style="background:#000;color:#fff;border-color:#000">Pay in UPI App</button>
+            </div>
+
+            <div class="tip-section">
+                <div class="tip-head">
+                    <span style="font-size:.78rem;font-weight:700">Add a Tip (Optional)</span>
+                    <button type="button" class="btn-sm" id="btnCancelTip">Cancel tip</button>
+                </div>
+                <div class="tip-presets">
+                    <button type="button" class="tip-btn" data-tip="20">+₹20</button>
+                    <button type="button" class="tip-btn" data-tip="50">+₹50</button>
+                    <button type="button" class="tip-btn" data-tip="100">+₹100</button>
+                </div>
+                <input type="text" class="tip-custom" id="customTip" inputmode="decimal" placeholder="Custom tip (₹)" autocomplete="off" />
+            </div>
+
+            <button class="btn-primary" id="btnPay">I Have Paid</button>
+            <div class="alert-err" id="errorMsg"></div>
+            <div class="alert-ok" id="successMsg"></div>
+        </div>
+    </div>
+
+    <script>
+        const paymentToken = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Token));
+        const baseAmount = @Model.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        const paymentUrl = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.PaymentUrl));
+        const tripId = @Model.TripId;
+        const driverName = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DriverName));
+        let driverUpi = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.UpiId ?? ""));
+        let tipAmount = 0;
+
+        function getTotal() { return baseAmount + tipAmount; }
+        function getUpi() {
+            const inp = document.getElementById('upiInput');
+            return (inp && !inp.readOnly) ? inp.value.trim() : driverUpi;
+        }
+        function refreshQr() {
+            const upi = getUpi();
+            const img = document.getElementById('qrImg');
+            if (!upi) { img.style.opacity = '0.35'; return; }
+            const url = SmartRideMap.buildUpiPayUrl(upi, driverName, getTotal(), 'SmartRide Trip ' + tripId);
+            img.src = SmartRideMap.buildQrImageUrl(url, 220);
+            img.style.opacity = '1';
+        }
+        function updateTotal() {
+            document.getElementById('totalDisplay').textContent = '₹' + getTotal();
+            refreshQr();
+        }
+        function selectTip(val, btn) {
+            tipAmount = val;
+            document.querySelectorAll('.tip-btn').forEach(b => b.classList.remove('sel'));
+            if (btn) btn.classList.add('sel');
+            document.getElementById('customTip').value = '';
+            updateTotal();
+        }
+        function cancelTip() {
+            tipAmount = 0;
+            document.querySelectorAll('.tip-btn').forEach(b => b.classList.remove('sel'));
+            document.getElementById('customTip').value = '';
+            updateTotal();
+        }
+        function sanitizeTip(el) {
+            let raw = el.value.replace(/[^0-9.]/g, '');
+            const parts = raw.split('.');
+            if (parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
+            if (raw.startsWith('.')) raw = '0' + raw;
+            el.value = raw;
+            let val = parseFloat(raw);
+            if (isNaN(val) || val < 0) val = 0;
+            document.querySelectorAll('.tip-btn').forEach(b => b.classList.remove('sel'));
+            tipAmount = val;
+            updateTotal();
+        }
+        function switchTab(tab) {
+            document.querySelectorAll('.pay-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+            document.getElementById('panelScan').classList.toggle('active', tab === 'scan');
+            document.getElementById('panelUpi').classList.toggle('active', tab === 'upi');
+        }
+        function setUpiEdit(edit) {
+            const inp = document.getElementById('upiInput');
+            const disp = document.getElementById('upiDisplay');
+            const verify = document.getElementById('verifyRow');
+            const btn = document.getElementById('btnUpiEdit');
+            if (edit) {
+                inp.style.display = 'block'; disp.style.display = 'none';
+                inp.readOnly = false; inp.value = driverUpi;
+                verify.style.display = 'flex';
+                btn.textContent = 'Cancel';
+            } else {
+                inp.style.display = 'none'; disp.style.display = 'block';
+                inp.readOnly = true; disp.textContent = driverUpi || 'Not set';
+                verify.style.display = 'none';
+                btn.textContent = 'Edit';
+                document.getElementById('verifyMsg').textContent = '';
+            }
+        }
+        function verifyUpi() {
+            const id = document.getElementById('upiInput').value.trim();
+            const msg = document.getElementById('verifyMsg');
+            if (!SmartRideMap.isValidUpiId(id)) {
+                msg.style.color = '#dc2626';
+                msg.textContent = 'Invalid UPI ID. Use name@bank';
+                return;
+            }
+            driverUpi = id;
+            msg.style.color = '#16a34a';
+            msg.textContent = 'Verified ✓';
+            setUpiEdit(false);
+            refreshQr();
+        }
+
+        document.querySelectorAll('.pay-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+        document.querySelectorAll('.tip-btn').forEach(b => b.addEventListener('click', () => selectTip(parseFloat(b.dataset.tip), b)));
+        document.getElementById('btnCancelTip').addEventListener('click', cancelTip);
+        document.getElementById('customTip').addEventListener('input', e => sanitizeTip(e.target));
+        document.getElementById('btnUpiEdit').addEventListener('click', () => {
+            const editing = document.getElementById('btnUpiEdit').textContent === 'Cancel';
+            setUpiEdit(!editing);
+        });
+        document.getElementById('btnVerify').addEventListener('click', verifyUpi);
+        document.getElementById('btnCopyUrl').addEventListener('click', () => navigator.clipboard.writeText(paymentUrl));
+        document.getElementById('btnCopyUpi').addEventListener('click', () => navigator.clipboard.writeText(getUpi()));
+        document.getElementById('btnOpenUpi').addEventListener('click', () => {
+            const upi = getUpi();
+            if (!upi) return showError('Driver UPI ID not available');
+            window.location.href = SmartRideMap.buildUpiPayUrl(upi, driverName, getTotal(), 'SmartRide Trip ' + tripId);
+        });
+        document.getElementById('btnPay').addEventListener('click', confirmPayment);
+
+        async function confirmPayment() {
+            const btn = document.getElementById('btnPay');
+            const errorEl = document.getElementById('errorMsg');
+            const successEl = document.getElementById('successMsg');
+            errorEl.style.display = 'none';
+            successEl.style.display = 'none';
+            btn.disabled = true;
+            try {
+                const res = await fetch('/Payment/ConfirmPayment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token: paymentToken, tipAmount: tipAmount })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    successEl.textContent = data.alreadyConfirmed ? 'Payment already confirmed.' : 'Payment confirmed! Redirecting…';
+                    successEl.style.display = 'block';
+                    if (!data.alreadyConfirmed) setTimeout(() => { window.location = data.redirectUrl; }, 1200);
+                    else btn.disabled = false;
+                } else {
+                    showError(data.message || 'Payment failed');
+                    btn.disabled = false;
+                }
+            } catch {
+                showError('Network error');
+                btn.disabled = false;
+            }
+        }
+        function showError(msg) {
+            const el = document.getElementById('errorMsg');
+            el.textContent = msg;
+            el.style.display = 'block';
+        }
+        refreshQr();
+    </script>
+</body>
+</html>

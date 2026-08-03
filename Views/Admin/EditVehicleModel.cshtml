@@ -1,0 +1,59 @@
+@model SmartRide.Models.VehicleModel
+@{
+    Layout = null;
+    var cabTypes = ViewBag.CabTypes as IEnumerable<SmartRide.Models.CabType> ?? Enumerable.Empty<SmartRide.Models.CabType>();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Edit Vehicle Model | SmartRide</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--black:#000;--white:#fff;--g50:#f8f8f8;--g200:#e0e0e0;--g400:#9e9e9e;--g600:#616161}
+body{font-family:'Inter',sans-serif;background:var(--g50);color:var(--black);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{background:#fff;border:1px solid var(--g200);border-radius:18px;padding:32px;width:100%;max-width:440px}
+h1{font-size:1.2rem;font-weight:700;margin-bottom:6px}
+.sub{font-size:.82rem;color:var(--g600);margin-bottom:20px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.79rem;font-weight:600;margin-bottom:5px}
+.field input,.field select{width:100%;padding:11px 14px;border:1.5px solid var(--g200);border-radius:12px;font-size:.88rem;font-family:inherit;outline:none}
+.field input:focus,.field select:focus{border-color:#000}
+.check{display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;margin:12px 0 18px}
+.btn-save{width:100%;padding:13px;border-radius:12px;background:#000;color:#fff;font-size:.9rem;font-weight:600;border:none;cursor:pointer;font-family:inherit}
+.btn-back{display:block;text-align:center;margin-top:12px;font-size:.85rem;color:var(--g600);text-decoration:none}
+.err{background:#fef2f2;color:#dc2626;padding:10px 12px;border-radius:10px;font-size:.82rem;margin-bottom:14px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Edit Vehicle Model</h1>
+  <p class="sub">Changing cab type updates all drivers using this model.</p>
+  @if(ViewBag.Error != null){ <div class="err">@ViewBag.Error</div> }
+  <form asp-action="EditVehicleModel" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="Id" value="@Model.Id"/>
+    <div class="field"><label>Vehicle model</label><input name="Name" value="@Model.Name" required/></div>
+    <div class="field">
+      <label>Cab type</label>
+      <select name="CabTypeId" required>
+        @foreach(var c in cabTypes){
+          if(c.Id == Model.CabTypeId){
+            <option value="@c.Id" selected>@c.Name</option>
+          } else {
+            <option value="@c.Id">@c.Name</option>
+          }
+        }
+      </select>
+    </div>
+    <label class="check">
+      <input type="checkbox" name="IsActive" value="true" @(Model.IsActive ? "checked=\"checked\"" : null) />
+      Active (visible to drivers)
+    </label>
+    <button type="submit" class="btn-save">Save Changes</button>
+  </form>
+  <a class="btn-back" asp-action="CabTypes">← Back to Cab Types</a>
+</div>
+</body>
+</html>

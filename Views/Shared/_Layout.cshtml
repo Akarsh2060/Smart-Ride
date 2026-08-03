@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/logo/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/logo/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/logo/favicon-16x16.png" />
+    <link rel="apple-touch-icon" href="/logo/apple-touch-icon.png" />
+    <title>@ViewData["Title"] - SmartRide</title>
+    
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+            overflow-x: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+    
+        .navbar {
+            background-color: #ffffff !important;
+            padding: 12px 0;
+            border-bottom: 2px solid #ffc107;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        a { text-decoration: none !important; }
+
+        .btn-signup-pill {
+            background-color: #000 !important;
+            color: #fff !important;
+            border-radius: 50px;
+            padding: 8px 25px !important;
+            font-weight: 600;
+            border: none;
+        }
+
+        .menu-toggle-btn {
+            font-size: 1.8rem;
+            color: #333;
+            cursor: pointer;
+            border: none;
+            background: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .profile-nav-icon {
+            width: 38px;
+            height: 38px;
+            background-color: #ffc107;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-container {
+            min-height: 100vh;
+            background-color: #ffffff;
+            border-radius: 20px;
+            padding: 25px 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-top: 20px;
+            border: 1px solid #eee;
+            position:sticky;
+            top:0;
+        }
+
+        .admin-profile-section { text-align: center; margin-bottom: 30px; }
+        .admin-icon-box { background-color: #ffc107; width: 55px; height: 55px; border-radius: 15px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+
+        .sidebar-link {
+            font-weight: 600;
+            color: #333 !important;
+            padding: 12px 15px !important;
+            display: flex;
+            align-items: center;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-link:hover, .sidebar-active {
+            background-color: #ffc107 !important;
+            color: #000 !important;
+        }
+
+        .sidebar-link i { margin-right: 12px; font-size: 1.2rem; }
+        .offcanvas { width: 280px !important; border-left: 5px solid #ffc107 !important; }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar sticky-top">
+            <div class="container-fluid px-4 d-flex align-items-center">
+                <a class="navbar-brand fw-bold d-flex align-items-center me-auto" asp-controller="Home" asp-action="Index">
+                    <div class="me-2 d-flex align-items-center justify-content-center" style="background-color: #ffc107; width: 35px; height: 35px; border-radius: 8px;">
+                        <i class="bi bi-car-front-fill text-dark"></i>
+                    </div>
+                    <span>Smart<span style="color: #ffc107;">Ride</span></span>
+                </a>
+
+                <div class="d-flex align-items-center gap-3">
+                    @using Microsoft.AspNetCore.Http
+                    @inject IHttpContextAccessor HttpContextAccessor
+                    @{
+                        var userName = HttpContextAccessor.HttpContext?.Session.GetString("Pass_UserName");
+                        var userProfile = HttpContextAccessor.HttpContext?.Session.GetString("Pass_UserProfile");
+                        var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
+                    }
+
+                    @if (currentController == "Admin")
+                    {
+                        <div class="d-flex align-items-center px-3 py-1 bg-light rounded-pill border">
+                            <small class="fw-bold me-2">Admin</small>
+                            <i class="bi bi-person-circle fs-5 text-warning"></i>
+                        </div>
+                    }
+                    else if (!string.IsNullOrEmpty(userName))
+                    {
+                        <div class="dropdown">
+                            <a class="d-flex align-items-center gap-2 dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <span class="fw-bold text-dark d-none d-md-block">Hello, @userName</span>
+                                <div class="profile-nav-icon">
+                                    @if (!string.IsNullOrEmpty(userProfile))
+                                    {
+                                        <img src="~/images/profiles/@userProfile" style="width:100%; height:100%; object-fit:cover;" />
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-person-fill text-white"></i>
+                                    }
+                                </div>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2" style="border-radius: 12px;">
+                                <li><a class="dropdown-item py-2" asp-controller="User" asp-action="Dashboard"><i class="bi bi-speedometer2 me-2"></i> Dashboard</a></li>
+                                <li><a class="dropdown-item py-2" asp-controller="User" asp-action="Profile"><i class="bi bi-person-gear me-2"></i> Edit Profile</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item py-2 text-danger fw-bold" asp-controller="User" asp-action="Logout"><i class="bi bi-box-arrow-left me-2"></i> Logout</a></li>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <a class="fw-bold text-dark" asp-controller="Account" asp-action="Login">Log in</a>
+                        <a class="btn btn-signup-pill" asp-controller="Account" asp-action="Register">Sign up</a>
+                        <button class="menu-toggle-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#mainMenu">
+                            <i class="bi bi-list"></i>
+                        </button>
+                    }
+                </div>
+            </div>
+        </nav>
+
+        <div class="offcanvas offcanvas-end" tabindex="-1" id="mainMenu">
+            <div class="offcanvas-header bg-light border-bottom">
+                <h5 class="offcanvas-title fw-bold">SmartRide Menu</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+            </div>
+            <div class="offcanvas-body">
+                <div class="nav flex-column">
+                    <a class="sidebar-link" asp-controller="Home" asp-action="Index"><i class="bi bi-house-door"></i> Home</a>
+                    <a class="sidebar-link" href="#about"><i class="bi bi-info-circle"></i> About Us</a>
+                    <a class="sidebar-link" href="#services"><i class="bi bi-gear"></i> Services</a>
+                    <a class="sidebar-link" href="#contact"><i class="bi bi-telephone"></i> Contact Us</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container-fluid">
+        <div class="row px-3">
+            
+            @if (currentController == "Admin" || (!string.IsNullOrEmpty(userName) && currentController == "User"))
+            {
+                <div class="col-md-3 col-lg-2">
+                    <div class="sidebar-container">
+                        <div class="admin-profile-section text-center">
+                            <div class="admin-icon-box mx-auto">
+                                <i class="bi @(currentController == "Admin" ? "bi-person-badge-fill" : "bi-person-circle") fs-3 text-dark"></i>
+                            </div>
+                            <h6 class="fw-bold mb-0">@(currentController == "Admin" ? "Admin Panel" : "User Menu")</h6>
+                            <small class="text-muted">@(currentController == "Admin" ? "SmartRide Manager" : userName)</small>
+                        </div>
+                        <hr>
+                        <nav class="nav flex-column mt-3">
+                            @if (currentController == "Admin")
+                            {
+                                <a class="sidebar-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Dashboard" ? "sidebar-active" : "")" asp-controller="Admin" asp-action="Dashboard"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+                                <a class="sidebar-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Passengers" ? "sidebar-active" : "")" asp-controller="Admin" asp-action="Passengers"><i class="bi bi-people-fill"></i> Passengers</a>
+                                <a class="sidebar-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Drivers" ? "sidebar-active" : "")" asp-controller="Admin" asp-action="Drivers"><i class="bi bi-car-front-fill"></i> Drivers</a>
+                                <a class="sidebar-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "CabTypes" || ViewContext.RouteData.Values["Action"]?.ToString() == "EditCabType" || ViewContext.RouteData.Values["Action"]?.ToString() == "EditVehicleModel" ? "sidebar-active" : "")" asp-controller="Admin" asp-action="CabTypes"><i class="bi bi-taxi-front-fill"></i> Cab Types</a>
+                                <a class="sidebar-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "RideLogs" ? "sidebar-active" : "")" asp-controller="Admin" asp-action="RideLogs"><i class="bi bi-clock-history"></i> Ride Logs</a>
+                                <a class="sidebar-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "SosDashboard" ? "sidebar-active" : "")" asp-controller="Admin" asp-action="SosDashboard">
+                                    <i class="bi bi-exclamation-triangle-fill"></i> SOS Alerts
+                                    @if ((ViewBag.ActiveSosCount as int?) > 0)
+                                    {
+                                        <span id="sos-badge" class="badge bg-danger ms-auto">@ViewBag.ActiveSosCount</span>
+                                    }
+                                    else
+                                    {
+                                        <span id="sos-badge" class="badge bg-danger ms-auto @((ViewBag.ActiveSosCount as int?) == 0 ? "d-none" : "")">@ViewBag.ActiveSosCount</span>
+                                    }
+                                </a>
+                                <a class="sidebar-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Ratings" ? "sidebar-active" : "")" asp-controller="Admin" asp-action="Ratings"><i class="bi bi-star-fill"></i> Ratings</a>
+                            }
+                            else
+                            {
+                                <a class="sidebar-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Dashboard" ? "sidebar-active" : "")" asp-controller="User" asp-action="Dashboard"><i class="bi bi-house-door-fill"></i> My Dashboard</a>
+                                <a class="sidebar-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Profile" ? "sidebar-active" : "")" asp-controller="User" asp-action="Profile"><i class="bi bi-person-fill-gear"></i> My Profile</a>
+                                <a class="sidebar-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "RideHistory" ? "sidebar-active" : "")" asp-controller="User" asp-action="RideHistory"><i class="bi bi-clock-history"></i> Ride History</a>
+                            }
+                            
+                            <div class="mt-5 border-top pt-2">
+                                <a class="sidebar-link text-danger fw-bold" asp-controller="User" asp-action="Logout">
+                                    <i class="bi bi-box-arrow-left"></i> Logout
+                                </a>
+                            </div>
+                        </nav>
+                    </div>
+                </div>
+                <div class="col-md-9 col-lg-10 pt-4 px-4">
+                    <main role="main">@RenderBody()</main>
+                </div>
+            }
+            else
+            {
+                <div class="col-12 pt-4 px-md-5">
+                    <main role="main">@RenderBody()</main>
+                </div>
+            }
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+    <script src="~/js/testing-location.js"></script>
+    <script src="~/js/signalr-client.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+    @* Task 11.3: Admin SOS badge – live updates via SignalR *@
+    @if (currentController == "Admin")
+    {
+        <script>
+        (function () {
+            const badge = document.getElementById("sos-badge");
+            if (!badge) return;
+
+            const conn = new signalR.HubConnectionBuilder()
+                .withUrl("/triphub")
+                .withAutomaticReconnect()
+                .build();
+
+            conn.start().catch(err => console.error("SOS badge SignalR error:", err));
+
+            // New SOS alert received – increment the badge count
+            conn.on("SosAlert", function () {
+                const current = parseInt(badge.textContent, 10) || 0;
+                badge.textContent = current + 1;
+                badge.classList.remove("d-none");
+            });
+
+            // Admin acknowledged an event – server sends the new exact count
+            conn.on("SosBadgeUpdate", function (data) {
+                const newCount = (typeof data === "object" && data !== null) ? data.count : data;
+                badge.textContent = newCount;
+                if (newCount <= 0) {
+                    badge.classList.add("d-none");
+                } else {
+                    badge.classList.remove("d-none");
+                }
+            });
+        })();
+        </script>
+    }
+</body>
+</html>

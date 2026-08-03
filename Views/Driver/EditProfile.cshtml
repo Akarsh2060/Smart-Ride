@@ -1,0 +1,479 @@
+@model SmartRide.Models.DriverViewModel
+@{
+    Layout = null;
+    int activeRideCount = ViewBag.ActiveRideCount != null ? (int)ViewBag.ActiveRideCount : 0;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<link rel="icon" href="/logo/favicon.ico" sizes="any"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/logo/favicon-32x32.png"/>
+<link rel="icon" type="image/png" sizes="16x16" href="/logo/favicon-16x16.png"/>
+<link rel="apple-touch-icon" href="/logo/apple-touch-icon.png"/>
+<title>SmartRide - Edit Profile</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--black:#000;--white:#fff;--g50:#f8f8f8;--g100:#eee;--g200:#e0e0e0;--g400:#9e9e9e;--g600:#616161}
+body{font-family:'Inter',sans-serif;background:var(--g50);color:var(--black);display:flex;height:100vh;overflow:hidden}
+.sidebar{width:220px;background:var(--white);border-right:1px solid var(--g100);display:flex;flex-direction:column;flex-shrink:0;height:100vh}
+.sb-logo{padding:22px 20px 18px;border-bottom:1px solid var(--g100);font-size:1.15rem;font-weight:700;letter-spacing:-.5px}
+.sb-nav{flex:1;padding:12px}
+.sb-link{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;font-size:.88rem;font-weight:500;color:var(--g600);text-decoration:none;margin-bottom:2px;transition:.2s}
+.sb-link i{font-size:1rem;width:18px}
+.sb-link:hover,.sb-link.active{background:var(--g50);color:var(--black)}
+.sb-link.active{font-weight:600}
+.sb-link.sb-major{position:relative;font-weight:700;color:#111}
+.sb-link.sb-major::before{content:'';position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:2px;background:#111}
+.sb-badge{margin-left:auto;background:#111;color:#fff;border-radius:50px;padding:1px 8px;font-size:.7rem;font-weight:700;min-width:18px;text-align:center}
+.sb-badge.is-zero{background:var(--g200);color:var(--g600)}
+.sb-footer{padding:16px 12px;border-top:1px solid var(--g100)}
+.sb-user{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sb-av{width:36px;height:36px;border-radius:50%;background:var(--g100);display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0}
+.sb-uname{font-size:.85rem;font-weight:600}
+.sb-role{font-size:.75rem;color:var(--g400)}
+.btn-logout{width:100%;padding:9px;border-radius:10px;border:1px solid var(--g200);background:transparent;font-size:.82rem;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;text-decoration:none;display:block;text-align:center;color:var(--black);transition:.2s}
+.btn-logout:hover{background:var(--black);color:var(--white);border-color:var(--black)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{padding:14px 28px;background:var(--white);border-bottom:1px solid var(--g100);display:flex;align-items:center;justify-content:space-between}
+.topbar h2{font-size:1.15rem;font-weight:700}
+.content{flex:1;overflow-y:auto;padding:32px 28px}
+/* Two-column layout: form left, testing location right */
+.profile-cols{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;max-width:1100px;margin:0 auto}
+@@media(max-width:900px){.profile-cols{grid-template-columns:1fr}}
+.form-card{background:var(--white);border-radius:18px;border:1px solid var(--g200);padding:36px;width:100%}
+.vm-search{position:relative}
+.vm-menu{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);max-height:220px;overflow-y:auto;background:#fff;border:1.5px solid var(--g200);border-radius:12px;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.1)}
+.vm-menu.open{display:block}
+.vm-opt{padding:10px 14px;font-size:.85rem;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.vm-opt:hover{background:var(--g50)}
+.vm-opt span{color:var(--g400);font-size:.75rem;font-weight:600}
+.vm-cat-hint{font-size:.72rem;color:var(--g400);margin-top:6px}
+.form-card h3{font-size:1.2rem;font-weight:700;margin-bottom:6px}
+.form-card p{font-size:.85rem;color:var(--g600);margin-bottom:28px}
+/* Testing Location panel */
+.tl-panel{background:var(--white);border-radius:18px;border:1px solid var(--g200);padding:28px;width:100%}
+.tl-header{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.tl-header i{font-size:1.1rem;color:#f59e0b}
+.tl-header strong{font-size:.95rem;font-weight:700}
+.tl-desc{font-size:.82rem;color:#888;margin-bottom:20px;line-height:1.5}
+.tl-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--g400);margin-bottom:6px;display:block}
+.tl-input{width:100%;padding:11px 14px;border:1.5px solid var(--g200);border-radius:12px;font-size:.88rem;font-family:'Inter',sans-serif;color:var(--black);outline:none;transition:border-color .2s}
+.tl-input:focus{border-color:var(--black)}
+.tl-sugg{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--white);border:1.5px solid var(--g200);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.12);z-index:9999;max-height:200px;overflow-y:auto;display:none}
+.tl-sugg-item{padding:10px 14px;cursor:pointer;font-size:.85rem;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--g100);color:var(--g800);transition:background .15s}
+.tl-sugg-item:last-child{border:none}
+.tl-sugg-item:hover{background:var(--g50)}
+.tl-saved{display:none;align-items:center;justify-content:space-between;gap:10px;background:var(--g50);border-radius:10px;padding:10px 14px;margin-top:12px;font-size:.84rem}
+.tl-clear-btn{padding:5px 12px;border-radius:8px;border:1.5px solid var(--g200);background:var(--white);font-size:.78rem;cursor:pointer;font-family:'Inter',sans-serif;transition:border-color .2s,color .2s;white-space:nowrap}
+.tl-clear-btn:hover{border-color:#dc2626;color:#dc2626}
+.tl-save-btn{margin-top:14px;width:100%;padding:12px;border-radius:12px;background:var(--black);color:var(--white);font-size:.9rem;font-weight:600;border:none;cursor:pointer;font-family:'Inter',sans-serif;transition:background .2s}
+.tl-save-btn:hover{background:#333}
+.av-circle{width:72px;height:72px;border-radius:50%;background:var(--g100);display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 24px;overflow:hidden;border:2px solid var(--g200)}
+.av-circle img{width:100%;height:100%;object-fit:cover}
+.photo-upload{margin-bottom:20px;text-align:center}
+.photo-upload label{display:inline-block;padding:8px 16px;border-radius:10px;border:1.5px solid var(--g200);font-size:.82rem;font-weight:600;cursor:pointer}
+.photo-upload input{display:none}
+.crop-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;display:none;align-items:center;justify-content:center;padding:20px}
+.crop-overlay.open{display:flex}
+.crop-box{background:#fff;border-radius:14px;padding:16px;max-width:520px;width:100%;border:2px solid #000}
+.crop-box img{max-width:100%;display:block}
+.crop-actions{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+.crop-actions button{padding:10px 16px;border-radius:10px;font-size:.85rem;font-weight:600;cursor:pointer;font-family:inherit}
+.btn-crop-save{background:#000;color:#fff;border:none}
+.btn-crop-cancel{background:#fff;border:1.5px solid #000}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:.79rem;font-weight:600;margin-bottom:5px;color:var(--black)}
+.field input{width:100%;padding:12px 14px;border:1.5px solid var(--g200);border-radius:12px;font-size:.88rem;font-family:'Inter',sans-serif;color:var(--black);background:var(--white);outline:none;transition:.2s}
+.field input:focus{border-color:var(--black)}
+.field input[readonly]{background:var(--g50);color:var(--g400)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.section-lbl{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g400);margin:20px 0 12px;display:flex;align-items:center;gap:8px}
+.section-lbl::after{content:'';flex:1;height:1px;background:var(--g200)}
+.btn-save{width:100%;padding:14px;border-radius:12px;background:var(--black);color:var(--white);font-size:.95rem;font-weight:600;border:none;cursor:pointer;font-family:'Inter',sans-serif;transition:.2s;margin-top:8px}
+.btn-save:hover{background:#333}
+.success-msg{background:#eefbef;color:#1a7d2e;border-radius:10px;padding:10px 14px;font-size:.83rem;margin-bottom:16px;border:1px solid #c6f0ce}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sb-logo">SmartRide</div>
+  <nav class="sb-nav">
+    <a class="sb-link" asp-controller="Driver" asp-action="Dashboard"><i class="bi bi-grid"></i> Dashboard</a>
+    <a class="sb-link" href="/Driver/Dashboard#requests"><i class="bi bi-clock-history"></i> Requests</a>
+    <a class="sb-link sb-major" href="/Driver/Dashboard#active"><i class="bi bi-car-front-fill"></i> Active Rides <span class="sb-badge @(activeRideCount==0?"is-zero":"")">@activeRideCount</span></a>
+    <a class="sb-link" asp-controller="Driver" asp-action="RideHistory"><i class="bi bi-list-ul"></i> History</a>
+    <a class="sb-link" asp-controller="Driver" asp-action="Earnings"><i class="bi bi-wallet2"></i> Earnings</a>
+  </nav>
+  <div class="sb-footer">
+    <a href="/Driver/EditProfile" style="text-decoration:none;color:inherit">
+      <div class="sb-user" style="cursor:pointer;border-radius:10px;padding:6px 4px;background:var(--g50)">
+        <div class="sb-av" style="overflow:hidden">
+          @if (!string.IsNullOrEmpty(Model?.ProfilePicture)){
+            <img src="/images/profiles/@Model.ProfilePicture" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"/>
+          } else {
+            <i class="bi bi-person-fill"></i>
+          }
+        </div>
+        <div><div class="sb-uname">@Model?.Name</div><div class="sb-role" style="font-size:.7rem;color:#9e9e9e">Edit profile</div></div>
+      </div>
+    </a>
+    <a class="btn-logout" asp-controller="Account" asp-action="Logout">Log out</a>
+  </div>
+</div>
+<div class="main">
+  <div class="topbar"><h2>Edit Profile</h2></div>
+  <div class="content">
+    <div class="profile-cols">
+
+      <!-- Left: profile form -->
+      <div class="form-card">
+        <div class="av-circle" id="avPreview">
+          @if (!string.IsNullOrEmpty(Model?.ProfilePicture)) {
+            <img src="~/images/profiles/@Model.ProfilePicture" alt="Profile"/>
+          } else {
+            <i class="bi bi-person-fill" style="font-size:2rem;color:var(--g400)"></i>
+          }
+        </div>
+        <h3 style="text-align:center">@Model?.Name</h3>
+        <p style="text-align:center">Update your driver profile</p>
+        @if(ViewBag.Success != null){
+          <div class="success-msg"><i class="bi bi-check-circle me-2"></i>@ViewBag.Success</div>
+        }
+        <form asp-action="EditProfile" method="post" enctype="multipart/form-data" id="profileForm">
+          <input type="hidden" asp-for="DriverId"/>
+          <div class="photo-upload">
+            <label for="profileFileInput">Upload profile photo</label>
+            <input type="file" id="profileFileInput" accept="image/*"/>
+            <input type="file" name="ProfileImage" id="profileImageField" hidden/>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Full name</label><input asp-for="Name"/></div>
+            <div class="field"><label>Experience (yrs)</label><input asp-for="Experience" type="number" min="0"/></div>
+          </div>
+          <div class="field">
+            <label>Vehicle model</label>
+            <div class="vm-search" id="vmSearchBox">
+              <input type="text" name="CarModel" id="vmSearchInput" value="@Model?.CarModel" placeholder="Search model…" autocomplete="off" />
+              <input type="hidden" asp-for="VehicleModelId" id="VehicleModelId" />
+              <div class="vm-menu" id="vmMenu"></div>
+            </div>
+            <div class="vm-cat-hint" id="vmCatHint">Cab type: @(ViewBag.DriverCategory ?? "—")</div>
+            <div id="vmManualWrap" style="display:none;margin-top:10px">
+              <label style="display:block;font-size:.79rem;font-weight:600;margin-bottom:5px">Cab type</label>
+              <select name="CabTypeId" id="vmCabTypeId" style="width:100%;padding:11px 14px;border:1.5px solid var(--g200);border-radius:12px;font-size:.88rem;font-family:inherit;background:#fff">
+                <option value="">Select cab type…</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Vehicle number</label><input asp-for="VehicleNo" placeholder="KL-01-AB-1234"/></div>
+            <div class="field"><label>Vehicle color</label><input asp-for="VehicleColor" placeholder="e.g. White"/></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>License number</label><input asp-for="LicenseNo"/></div>
+            <div class="field"><label></label></div>
+          </div>
+          <div class="section-lbl">Account</div>
+          <div class="field"><label>Email address</label><input asp-for="Email" readonly/></div>
+          <div class="section-lbl">Payment</div>
+          <div class="field">
+            <label>UPI ID</label>
+            <input asp-for="UpiId" placeholder="yourname@upi" />
+          </div>
+          @if (!string.IsNullOrEmpty(Model?.QrCodePath))
+          {
+            <div style="background:var(--g50);border:1px solid var(--g200);border-radius:14px;padding:18px;text-align:center;margin-bottom:16px">
+              <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--g400);margin-bottom:12px">Your Payment QR Code</div>
+              <img src="@Model.QrCodePath?v=@DateTime.Now.Ticks" alt="UPI QR" style="width:180px;height:180px;border-radius:10px;border:1px solid var(--g200)"/>
+              <div style="margin-top:10px;font-size:.78rem;color:var(--g600)">Scan with GPay / PhonePe / Paytm</div>
+              <div style="margin-top:4px;font-size:.82rem;font-weight:600;color:var(--black)">@Model.UpiId</div>
+              <button type="button" onclick="copyQrLink('@Model.QrCodePath')"
+                style="margin-top:10px;padding:7px 16px;border-radius:8px;background:var(--white);border:1.5px solid var(--g200);font-size:.78rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:.2s"
+                onmouseenter="this.style.background='var(--g50)'" onmouseleave="this.style.background='var(--white)'">
+                <i class="bi bi-clipboard me-1"></i>Copy QR Link
+              </button>
+            </div>
+          }
+          <button type="submit" class="btn-save">Save Changes</button>
+        </form>
+      </div>
+
+      <!-- Right: Testing Location -->
+      <div class="tl-panel">
+        <div class="tl-header">
+          <i class="bi bi-geo-alt-fill"></i>
+          <strong>Testing Location</strong>
+        </div>
+        <p class="tl-desc">
+          <i class="bi bi-info-circle me-1"></i>
+          This location is only for testing. It overrides your GPS only during development.
+        </p>
+
+        <label class="tl-label">Search for a location</label>
+        <div style="position:relative">
+          <input type="text" id="tlInput" class="tl-input" placeholder="Start typing an address…" autocomplete="off"/>
+          <div id="tlSuggestions" class="tl-sugg"></div>
+        </div>
+
+        <div id="tlSavedInfo" class="tl-saved">
+          <span style="display:flex;align-items:center;gap:8px;min-width:0">
+            <i class="bi bi-geo-alt-fill" style="color:#f59e0b;flex-shrink:0"></i>
+            <strong id="tlSavedName" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></strong>
+          </span>
+          <button type="button" id="tlClearBtn" class="tl-clear-btn">
+            <i class="bi bi-x me-1"></i>Clear
+          </button>
+        </div>
+
+        <button type="button" id="tlSaveBtn" class="tl-save-btn">
+          <i class="bi bi-floppy me-2"></i>Save Testing Location
+        </button>
+        <div id="tlStatus" style="display:none;margin-top:10px;font-size:.82rem;border-radius:8px;padding:8px 12px"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="crop-overlay" id="cropOverlay">
+  <div class="crop-box">
+    <img id="cropImage" alt="Crop preview"/>
+    <div class="crop-actions">
+      <button type="button" class="btn-crop-cancel" onclick="closeCropper()">Cancel</button>
+      <button type="button" class="btn-crop-save" onclick="applyCrop()">Apply crop</button>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+<script src="/js/testing-location.js"></script>
+<script>
+var cropper=null;
+document.getElementById('profileFileInput').addEventListener('change',function(e){
+  var file=e.target.files&&e.target.files[0];
+  if(!file) return;
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    var img=document.getElementById('cropImage');
+    img.src=ev.target.result;
+    document.getElementById('cropOverlay').classList.add('open');
+    if(cropper) cropper.destroy();
+    cropper=new Cropper(img,{aspectRatio:1,viewMode:1,dragMode:'move',autoCropArea:1,responsive:true});
+  };
+  reader.readAsDataURL(file);
+});
+function closeCropper(){
+  document.getElementById('cropOverlay').classList.remove('open');
+  if(cropper){cropper.destroy();cropper=null;}
+  document.getElementById('profileFileInput').value='';
+}
+function applyCrop(){
+  if(!cropper) return;
+  cropper.getCroppedCanvas({width:400,height:400,imageSmoothingQuality:'high'}).toBlob(function(blob){
+    var file=new File([blob],'profile.jpg',{type:'image/jpeg'});
+    var dt=new DataTransfer();
+    dt.items.add(file);
+    document.getElementById('profileImageField').files=dt.files;
+    var url=URL.createObjectURL(blob);
+    document.getElementById('avPreview').innerHTML='<img src="'+url+'" alt="Profile"/>';
+    closeCropper();
+  },'image/jpeg',0.92);
+}
+function copyQrLink(path) {
+  var url = window.location.origin + path;
+  navigator.clipboard.writeText(url).then(function() {
+    Swal.fire({ toast:true, position:'top-end', icon:'success', title:'QR link copied!', showConfirmButton:false, timer:2000 });
+  }).catch(function() {
+    prompt('Copy this link:', url);
+  });
+}
+
+// ── Testing Location — Driver EditProfile ────────────────────────────────────
+(function () {
+  var input     = document.getElementById('tlInput');
+  var suggBox   = document.getElementById('tlSuggestions');
+  var saveBtn   = document.getElementById('tlSaveBtn');
+  var clearBtn  = document.getElementById('tlClearBtn');
+  var statusDiv = document.getElementById('tlStatus');
+  var savedDiv  = document.getElementById('tlSavedInfo');
+  var savedName = document.getElementById('tlSavedName');
+  var _selected = null;
+  var _timer    = null;
+
+  // ── Nominatim autocomplete ────────────────────────────────────────────
+  input.addEventListener('input', function () {
+    var q = input.value.trim();
+    clearTimeout(_timer);
+    if (q.length < 2) { suggBox.style.display = 'none'; return; }
+    _timer = setTimeout(function () {
+      fetch('https://nominatim.openstreetmap.org/search?format=json&q=' +
+            encodeURIComponent(q) + '&limit=6&addressdetails=1',
+            { headers: { 'Accept-Language': 'en' } })
+      .then(function (r) { return r.json(); })
+      .then(function (items) {
+        suggBox.innerHTML = '';
+        if (!items || !items.length) { suggBox.style.display = 'none'; return; }
+        items.forEach(function (item) {
+          var addr  = item.address || {};
+          var name  = addr.road || addr.suburb || addr.neighbourhood || item.display_name.split(',')[0];
+          var city  = addr.city || addr.town || addr.village || addr.county || '';
+          var state = addr.state || '';
+          var label = name + (city ? ', ' + city : '') + (state ? ' · ' + state : '');
+          var div   = document.createElement('div');
+          div.className = 'tl-sugg-item';
+          div.innerHTML = '<i class="bi bi-geo-alt" style="color:#9e9e9e;flex-shrink:0"></i><span>' + _esc(label) + '</span>';
+          div.addEventListener('mousedown', function (e) {
+            e.preventDefault();                        // prevent blur before we capture
+            _selected = { placeName: label, lat: parseFloat(item.lat), lng: parseFloat(item.lon) };
+            input.value = label;
+            suggBox.style.display = 'none';            // close list immediately on pick
+          });
+          suggBox.appendChild(div);
+        });
+        suggBox.style.display = 'block';
+      })
+      .catch(function () { suggBox.style.display = 'none'; });
+    }, 280);
+  });
+
+  input.addEventListener('blur', function () {
+    setTimeout(function () { suggBox.style.display = 'none'; }, 200);
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!input.contains(e.target) && !suggBox.contains(e.target))
+      suggBox.style.display = 'none';
+  });
+
+  // ── Load saved location ───────────────────────────────────────────────
+  fetch('/api/testinglocation', { credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d.active) { savedName.textContent = d.placeName; savedDiv.style.display = 'flex'; }
+    }).catch(function () {});
+
+  // ── Save ──────────────────────────────────────────────────────────────
+  saveBtn.addEventListener('click', function () {
+    if (!_selected) { showStatus('Pick a location from the list first.', 'warn'); return; }
+    fetch('/api/testinglocation', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ placeName: _selected.placeName, latitude: _selected.lat, longitude: _selected.lng })
+    })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d.success) {
+        savedName.textContent = _selected.placeName;
+        savedDiv.style.display = 'flex';
+        showStatus('Testing location saved.', 'ok');
+      } else { showStatus(d.message || 'Save failed.', 'err'); }
+    }).catch(function () { showStatus('Network error.', 'err'); });
+  });
+
+  // ── Clear ─────────────────────────────────────────────────────────────
+  clearBtn.addEventListener('click', function () {
+    fetch('/api/testinglocation', { method: 'DELETE', credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d.success) {
+        savedDiv.style.display = 'none';
+        input.value = ''; _selected = null;
+        showStatus('Testing location cleared.', 'ok');
+      }
+    }).catch(function () { showStatus('Network error.', 'err'); });
+  });
+
+  function showStatus(msg, type) {
+    statusDiv.style.cssText = type === 'ok'
+      ? 'display:block;margin-top:10px;font-size:.82rem;border-radius:8px;padding:8px 12px;background:#eefbef;color:#1a7d2e;border:1px solid #c6f0ce'
+      : type === 'warn'
+      ? 'display:block;margin-top:10px;font-size:.82rem;border-radius:8px;padding:8px 12px;background:#fffbeb;color:#92400e;border:1px solid #fde68a'
+      : 'display:block;margin-top:10px;font-size:.82rem;border-radius:8px;padding:8px 12px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca';
+    statusDiv.textContent = msg;
+    setTimeout(function () { statusDiv.style.display = 'none'; }, 5000);
+  }
+  function _esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+}());
+</script>
+<script>
+(function(){
+  var input = document.getElementById('vmSearchInput');
+  var hidden = document.getElementById('VehicleModelId');
+  var menu = document.getElementById('vmMenu');
+  var hint = document.getElementById('vmCatHint');
+  var manualWrap = document.getElementById('vmManualWrap');
+  var cabSelect = document.getElementById('vmCabTypeId');
+  if(!input || !menu) return;
+  var timer = null;
+
+  function fillCabTypes(list){
+    var cur = cabSelect.value;
+    cabSelect.innerHTML = '<option value="">Select cab type…</option>';
+    (list||[]).forEach(function(c){
+      var opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = c.name;
+      if(String(c.id) === String(cur)) opt.selected = true;
+      cabSelect.appendChild(opt);
+    });
+  }
+  function showManual(show){
+    if(!manualWrap) return;
+    manualWrap.style.display = show ? 'block' : 'none';
+    if(!show && cabSelect) cabSelect.value = '';
+  }
+  function render(list){
+    menu.innerHTML = '';
+    if(!list.length){
+      menu.innerHTML = '<div class="vm-opt" style="cursor:default;color:#9e9e9e">No matching models — pick cab type below</div>';
+      menu.classList.add('open');
+      showManual(true);
+      hint.textContent = 'Model not in list — select cab type manually';
+      return;
+    }
+    showManual(false);
+    list.forEach(function(m){
+      var el = document.createElement('div');
+      el.className = 'vm-opt';
+      el.innerHTML = '<strong>'+m.name+'</strong><span>'+(m.category||'')+'</span>';
+      el.addEventListener('mousedown', function(e){
+        e.preventDefault();
+        input.value = m.name;
+        hidden.value = m.id;
+        hint.textContent = 'Cab type: ' + (m.category || '—');
+        showManual(false);
+        menu.classList.remove('open');
+      });
+      menu.appendChild(el);
+    });
+    menu.classList.add('open');
+  }
+  function search(q){
+    fetch('/Account/GetVehicleModels?q='+encodeURIComponent(q||''))
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        if(res.cabTypes) fillCabTypes(res.cabTypes);
+        render((res.models||[]).slice(0,40));
+      })
+      .catch(function(){});
+  }
+  input.addEventListener('focus', function(){ search(input.value); });
+  input.addEventListener('input', function(){
+    hidden.value = '';
+    clearTimeout(timer);
+    timer = setTimeout(function(){ search(input.value); }, 180);
+  });
+  document.addEventListener('click', function(e){
+    var box = document.getElementById('vmSearchBox');
+    if(box && !box.contains(e.target) && (!manualWrap || !manualWrap.contains(e.target)))
+      menu.classList.remove('open');
+  });
+  fetch('/Account/GetVehicleModels').then(function(r){ return r.json(); })
+    .then(function(res){ if(res.cabTypes) fillCabTypes(res.cabTypes); }).catch(function(){});
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</body>
+</html>

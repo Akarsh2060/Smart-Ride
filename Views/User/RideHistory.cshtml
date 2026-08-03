@@ -1,0 +1,240 @@
+@model IEnumerable<SmartRide.Models.TripModel>
+@{
+    Layout = null;
+    ViewData["Title"] = "Ride History";
+    var sosTripIds = ViewBag.SosTripIds as HashSet<int> ?? new HashSet<int>();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SmartRide – Ride History</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--black:#000;--white:#fff;--g50:#f8f8f8;--g100:#eee;--g200:#e0e0e0;--g400:#9e9e9e;--g600:#616161}
+body{font-family:'Inter',sans-serif;background:var(--g50);color:var(--black);min-height:100vh}
+/* Top bar */
+.topbar{background:var(--white);border-bottom:1px solid var(--g100);padding:14px 28px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:100}
+.btn-back{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--g200);background:var(--white);font-size:.85rem;font-weight:600;color:var(--black);cursor:pointer;font-family:inherit;text-decoration:none;transition:.2s}
+.btn-back:hover{border-color:var(--black);background:var(--g50)}
+.topbar-title{font-size:1.1rem;font-weight:700}
+/* Page wrapper */
+.page{max-width:1100px;margin:0 auto;padding:28px 24px}
+/* Stat cards */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+@@media(max-width:700px){.stat-row{grid-template-columns:repeat(2,1fr)}}
+.stat-card{background:var(--white);border:1px solid var(--g100);border-radius:14px;padding:20px;text-align:center}
+.stat-card .val{font-size:1.65rem;font-weight:800;color:var(--black);margin-bottom:4px}
+.stat-card .lbl{font-size:.75rem;color:var(--g600);font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+/* Filter pills */
+.filter-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.filter-pill{padding:6px 16px;border-radius:50px;border:1.5px solid var(--g200);background:var(--white);font-size:.8rem;font-weight:600;cursor:pointer;font-family:inherit;transition:.18s;color:var(--g600)}
+.filter-pill:hover{border-color:var(--black);color:var(--black)}
+.filter-pill.active{background:var(--black);color:var(--white);border-color:var(--black)}
+/* Table card */
+.table-card{background:var(--white);border:1px solid var(--g100);border-radius:14px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead{background:var(--g50)}
+th{padding:11px 16px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--g600);text-align:left;border-bottom:1px solid var(--g100);white-space:nowrap}
+td{padding:13px 16px;font-size:.84rem;border-bottom:1px solid var(--g100);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafafa}
+/* Badges */
+.badge{display:inline-block;padding:4px 10px;border-radius:50px;font-size:.72rem;font-weight:600;white-space:nowrap}
+.badge-completed{background:#f0fdf4;color:#15803d}
+.badge-cancelled{background:#fef2f2;color:#dc2626}
+.badge-pending{background:#fff7ed;color:#c2410c}
+.badge-confirmed{background:#eff6ff;color:#1d4ed8}
+.badge-started{background:#f0f9ff;color:#0369a1}
+.badge-sos{background:#dc2626;color:#fff;font-size:.65rem;padding:3px 8px;margin-left:6px;vertical-align:middle}
+/* Details button */
+.btn-details{padding:6px 14px;border-radius:8px;background:var(--black);color:var(--white);border:none;font-size:.77rem;font-weight:600;cursor:pointer;font-family:inherit;transition:.2s}
+.btn-details:hover{background:#333}
+/* Empty state */
+.empty-state{text-align:center;padding:56px 20px;color:var(--g400)}
+.empty-state i{font-size:2.5rem;display:block;margin-bottom:12px;opacity:.35}
+.empty-state p{font-size:.88rem;margin-top:6px}
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9000;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;border-radius:18px;width:580px;max-width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.22)}
+.modal-hd{padding:18px 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--g100)}
+.modal-hd h3{font-size:.95rem;font-weight:700}
+.modal-hd button{border:none;background:var(--g100);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:1.1rem;line-height:1;display:flex;align-items:center;justify-content:center}
+.modal-body{padding:20px 22px;display:flex;flex-direction:column;gap:14px;font-size:.84rem}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@@media(max-width:500px){.detail-grid{grid-template-columns:1fr}}
+.detail-cell{background:var(--g50);border-radius:10px;padding:12px}
+.detail-cell .lbl{font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--g400);margin-bottom:4px}
+.detail-cell .val{font-size:.88rem;font-weight:600;color:var(--black)}
+.detail-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--g100);font-size:.83rem}
+.detail-row:last-child{border:none}
+.detail-row .k{color:var(--g600)}
+.detail-row .v{font-weight:600;text-align:right}
+.drv-card{display:flex;align-items:center;gap:12px;background:var(--g50);border-radius:12px;padding:12px}
+.drv-av{width:44px;height:44px;border-radius:50%;background:var(--g200);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+.drv-av img{width:100%;height:100%;object-fit:cover}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="btn-back" href="/User/Dashboard">
+    <i class="bi bi-arrow-left"></i> Back
+  </a>
+  <div class="topbar-title">Ride History</div>
+</div>
+
+<div class="page">
+
+  <!-- Stats -->
+  <div class="stat-row">
+    <div class="stat-card"><div class="val">@ViewBag.TotalRides</div><div class="lbl">Total Rides</div></div>
+    <div class="stat-card"><div class="val">@ViewBag.CompletedRides</div><div class="lbl">Completed</div></div>
+    <div class="stat-card"><div class="val">@ViewBag.CancelledRides</div><div class="lbl">Cancelled</div></div>
+    <div class="stat-card"><div class="val">₹@ViewBag.TotalSpent</div><div class="lbl">Total Spent</div></div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-row" id="filterRow">
+    <button class="filter-pill active" onclick="filterRides('all',this)">All</button>
+    <button class="filter-pill" onclick="filterRides('Completed',this)">Completed</button>
+    <button class="filter-pill" onclick="filterRides('Cancelled',this)">Cancelled</button>
+    <button class="filter-pill" onclick="filterRides('Pending',this)">Pending</button>
+    <button class="filter-pill" onclick="filterRides('Confirmed',this)">Confirmed</button>
+  </div>
+
+  <!-- Table -->
+  <div class="table-card">
+    @if(Model != null && Model.Any()){
+      <table id="historyTable">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Pickup</th>
+            <th>Destination</th>
+            <th>Mode</th>
+            <th>Cab</th>
+            <th>Fare</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach(var ride in Model){
+            <tr data-status="@ride.Status">
+              <td>
+                <div style="font-weight:600;font-size:.83rem">@ride.BookingDate.ToString("MMM dd, yyyy")</div>
+                <div style="font-size:.75rem;color:var(--g400)">@ride.BookingDate.ToString("hh:mm tt")</div>
+                @if(sosTripIds.Contains(ride.Trip_ID)){
+                  <span class="badge badge-sos"><i class="bi bi-exclamation-triangle-fill"></i> SOS</span>
+                }
+              </td>
+              <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">@ride.PickupLocation</td>
+              <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">@ride.Destination</td>
+              <td>@ride.RideMode</td>
+              <td>@ride.CabType</td>
+              <td style="font-weight:700">₹@ride.TotalFare</td>
+              <td><span class="badge badge-@ride.Status.ToLower()">@ride.Status</span></td>
+              <td><button class="btn-details" onclick="showRideDetails(@ride.Trip_ID)"><i class="bi bi-chevron-right"></i></button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } else {
+      <div class="empty-state">
+        <i class="bi bi-car-front"></i>
+        <div style="font-size:.95rem;font-weight:600;color:#111">No rides yet</div>
+        <p>Book your first ride to see your history here.</p>
+        <a href="/User/Dashboard" class="btn-details" style="margin-top:14px;display:inline-block;text-decoration:none">Book a Ride</a>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Details modal -->
+<div class="modal-overlay" id="rideModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <h3>Trip Details</h3>
+      <button onclick="closeModal()" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body" id="modalBody">
+      <div style="text-align:center;padding:24px;color:var(--g400)">Loading…</div>
+    </div>
+  </div>
+</div>
+
+<script>
+function filterRides(status, btn){
+  document.querySelectorAll('.filter-pill').forEach(function(b){ b.classList.remove('active'); });
+  if(btn) btn.classList.add('active');
+  document.querySelectorAll('#historyTable tbody tr').forEach(function(row){
+    row.style.display=(status==='all'||row.getAttribute('data-status')===status)?'':'none';
+  });
+}
+
+function showRideDetails(tripId){
+  document.getElementById('rideModal').classList.add('open');
+  document.getElementById('modalBody').innerHTML='<div style="text-align:center;padding:24px;color:var(--g400)">Loading…</div>';
+  fetch('/User/GetRideDetails?id='+tripId)
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      if(!data.success){
+        document.getElementById('modalBody').innerHTML='<div style="color:#dc2626;text-align:center;padding:16px">'+esc(data.message||'Error')+'</div>';
+        return;
+      }
+      var r=data.data;
+      var statusClass='badge-'+(r.status||'').toLowerCase();
+      var driverHtml='<div style="color:var(--g400);font-size:.82rem">No driver assigned</div>';
+      if(r.driver){
+        var av=r.driver.profilePicture
+          ? '<img src="/images/profiles/'+esc(r.driver.profilePicture)+'" alt="driver"/>'
+          : '<i class="bi bi-person-fill" style="font-size:1.3rem;color:var(--g400)"></i>';
+        driverHtml='<div class="drv-card">'
+          +'<div class="drv-av">'+av+'</div>'
+          +'<div>'
+            +'<div style="font-weight:700">'+esc(r.driver.name||'—')+'</div>'
+            +'<div style="font-size:.78rem;color:var(--g600)">'+esc(r.driver.vehicleNumber||'')+'</div>'
+            +'<div style="font-size:.78rem;color:var(--g600)">'+esc(r.driver.licensePlate||'')+'</div>'
+          +'</div>'
+        +'</div>';
+      }
+      document.getElementById('modalBody').innerHTML=
+        '<div class="detail-grid">'
+          +'<div class="detail-cell"><div class="lbl">Pickup</div><div class="val">'+esc(r.pickupLocation||'—')+'</div></div>'
+          +'<div class="detail-cell"><div class="lbl">Destination</div><div class="val">'+esc(r.destination||'—')+'</div></div>'
+          +'<div class="detail-cell"><div class="lbl">Fare</div><div class="val" style="font-size:1.05rem">₹'+esc(r.totalFare||'—')+'</div></div>'
+          +'<div class="detail-cell"><div class="lbl">Status</div><div class="val"><span class="badge '+statusClass+'">'+esc(r.status||'—')+'</span></div></div>'
+          +'<div class="detail-cell"><div class="lbl">Distance</div><div class="val">'+esc(r.distance||'—')+' km</div></div>'
+          +'<div class="detail-cell"><div class="lbl">Mode · Cab</div><div class="val">'+esc(r.rideMode||'—')+' · '+esc(r.cabType||'—')+'</div></div>'
+        +'</div>'
+        +'<div>'
+          +[
+            ['Date',new Date(r.bookingDate).toLocaleString()],
+            ['Seats',r.seats],
+          ].map(function(row){
+            return '<div class="detail-row"><span class="k">'+row[0]+'</span><span class="v">'+esc(String(row[1]))+'</span></div>';
+          }).join('')
+        +'</div>'
+        +'<div><div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--g400);margin-bottom:8px">Driver</div>'
+        +driverHtml+'</div>';
+    })
+    .catch(function(){
+      document.getElementById('modalBody').innerHTML='<div style="color:#dc2626;text-align:center;padding:16px">Could not load details.</div>';
+    });
+}
+
+function closeModal(){
+  document.getElementById('rideModal').classList.remove('open');
+}
+
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,461 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SmartRide - Create account</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--black:#000;--white:#fff;--g50:#f8f8f8;--g100:#eee;--g200:#e0e0e0;--g400:#9e9e9e;--g600:#616161}
+        body{font-family:'Inter',sans-serif;background:var(--g50);min-height:100vh;display:flex;flex-direction:column}
+        nav{display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:60px;background:var(--white);border-bottom:1px solid var(--g100)}
+        .nav-logo{font-size:1.25rem;font-weight:700;letter-spacing:-.5px;text-decoration:none;color:var(--black)}
+        .nav-link-item{padding:8px 16px;border-radius:50px;font-size:.88rem;font-weight:500;color:var(--black);text-decoration:none;transition:.2s}
+        .nav-link-item:hover{background:var(--g100)}
+        .page{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto}
+        .card{background:var(--white);border-radius:20px;padding:36px;width:100%;max-width:500px;border:1px solid var(--g200)}
+        .card h1{font-size:1.5rem;font-weight:700;letter-spacing:-.5px;margin-bottom:6px}
+        .card p{font-size:.88rem;color:var(--g600);margin-bottom:24px}
+        .role-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:24px}
+        .role-tab{padding:10px;border-radius:12px;border:1.5px solid var(--g200);background:transparent;font-size:.85rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:.2s;text-align:center}
+        .role-tab:hover{border-color:var(--black)}
+        .role-tab.active{border-color:var(--black);background:var(--black);color:var(--white)}
+        .field{margin-bottom:14px}
+        .field label{display:block;font-size:.79rem;font-weight:600;margin-bottom:5px;color:var(--black)}
+        .field input,.field select{width:100%;padding:11px 14px;border:1.5px solid var(--g200);border-radius:12px;font-size:.88rem;font-family:'Inter',sans-serif;color:var(--black);background:var(--white);outline:none;transition:.2s}
+        .field input:focus,.field select:focus{border-color:var(--black)}
+        .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+        .upload-box{width:100%;padding:14px;border:1.5px dashed var(--g200);border-radius:12px;text-align:center;cursor:pointer;font-size:.85rem;color:var(--g600);transition:.2s;display:block}
+        .upload-box:hover{border-color:var(--black);color:var(--black)}
+        .section-title{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g400);margin:16px 0 12px;display:flex;align-items:center;gap:8px}
+        .section-title::after{content:'';flex:1;height:1px;background:var(--g200)}
+        .vm-search{position:relative}
+        .vm-menu{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);max-height:220px;overflow-y:auto;background:#fff;border:1.5px solid var(--g200);border-radius:12px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.1)}
+        .vm-menu.open{display:block}
+        .vm-opt{padding:10px 14px;font-size:.85rem;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+        .vm-opt:hover,.vm-opt.active{background:var(--g50)}
+        .vm-opt span{color:var(--g400);font-size:.75rem;font-weight:600}
+        .vm-cat-hint{font-size:.72rem;color:var(--g400);margin-top:6px}
+
+        /* Email OTP block */
+        .email-verify-block{background:var(--g50);border:1.5px solid var(--g200);border-radius:14px;padding:16px;margin-bottom:14px}
+        .email-verify-block.verified{border-color:#22c55e;background:#f0fdf4}
+        .ev-row{display:flex;gap:8px;align-items:center}
+        .ev-row input{flex:1;padding:11px 14px;border:1.5px solid var(--g200);border-radius:12px;font-size:.88rem;font-family:'Inter',sans-serif;color:var(--black);background:var(--white);outline:none;transition:.2s;min-width:0}
+        .ev-row input:focus{border-color:var(--black)}
+        .btn-send-otp{padding:11px 16px;border-radius:12px;border:1.5px solid var(--black);background:transparent;font-size:.82rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;white-space:nowrap;transition:.2s;flex-shrink:0}
+        .btn-send-otp:hover:not(:disabled){background:var(--black);color:var(--white)}
+        .btn-send-otp:disabled{border-color:var(--g200);color:var(--g400);cursor:not-allowed}
+        .otp-entry{margin-top:12px;display:none}
+        .otp-entry label{display:block;font-size:.79rem;font-weight:600;margin-bottom:5px}
+        .otp-input-row{display:flex;gap:8px}
+        .otp-input-row input{letter-spacing:6px;font-size:1.1rem;font-weight:700;text-align:center}
+        .btn-verify-otp{padding:11px 16px;border-radius:12px;border:none;background:var(--black);color:var(--white);font-size:.82rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;flex-shrink:0;transition:.2s}
+        .btn-verify-otp:hover{background:#333}
+        .ev-status{font-size:.8rem;font-weight:600;margin-top:8px;display:none}
+        .ev-status.success{color:#16a34a;display:flex;align-items:center;gap:4px}
+        .ev-status.error{color:#dc2626;display:flex;align-items:center;gap:4px}
+        .resend-row{font-size:.76rem;color:var(--g400);margin-top:6px;display:none}
+        .resend-row a{color:var(--black);font-weight:600;cursor:pointer;text-decoration:none}
+        .resend-row a:hover{text-decoration:underline}
+        .countdown{font-weight:600;color:var(--g600)}
+
+        .btn-submit{width:100%;padding:14px;border-radius:12px;background:var(--black);color:var(--white);font-size:.95rem;font-weight:600;border:none;cursor:pointer;font-family:'Inter',sans-serif;transition:.2s;margin-top:4px}
+        .btn-submit:hover{background:#333}
+        .btn-submit:disabled{background:var(--g200);color:var(--g400);cursor:not-allowed}
+        .bottom-txt{text-align:center;font-size:.85rem;color:var(--g600);margin-top:18px}
+        .bottom-txt a{color:var(--black);font-weight:600;text-decoration:none}
+        .bottom-txt a:hover{text-decoration:underline}
+        .alert-err{background:#fef2f2;border:1px solid #fecaca;color:#dc2626;border-radius:10px;padding:10px 14px;font-size:.83rem;margin-bottom:14px}
+    </style>
+</head>
+<body>
+<nav>
+    <a class="nav-logo" asp-controller="Home" asp-action="Index" style="display:flex;align-items:center;gap:8px"><img src="/logo/android-chrome-192x192.png" alt="" style="width:28px;height:28px;object-fit:contain;border-radius:6px">SmartRide</a>
+    <a class="nav-link-item" asp-controller="Account" asp-action="Login">Log in</a>
+</nav>
+<div class="page">
+  <div class="card">
+    <h1>Create your account</h1>
+    <p>Join SmartRide as a Passenger or Driver</p>
+
+    <div class="role-tabs">
+      <button class="role-tab active" id="tab-pass" onclick="setRole('passenger')"><i class="bi bi-person-fill"></i> Passenger</button>
+      <button class="role-tab" id="tab-drv"  onclick="setRole('driver')"><i class="bi bi-car-front-fill"></i> Driver</button>
+    </div>
+
+    <!-- ── Passenger form ── -->
+    <div id="passengerForm">
+      <form asp-action="Register" asp-controller="Account" method="post" id="pForm" onsubmit="return checkVerified('p')">
+        <div asp-validation-summary="All" class="alert-err" style="display:none" id="pServerErrors"></div>
+
+        <div class="field"><label>Full name</label><input name="Name" placeholder="Your full name" required /></div>
+        <div class="field"><label>Password</label><input name="Password" type="password" placeholder="At least 8 characters" required minlength="8" /></div>
+
+        <!-- Email + OTP verification -->
+        <div class="email-verify-block" id="pEmailBlock">
+          <div style="font-size:.79rem;font-weight:600;margin-bottom:8px;color:var(--black)">Email <span style="color:#dc2626">*</span></div>
+          <div class="ev-row">
+            <input type="email" id="pEmail" name="Email" placeholder="email@example.com" required autocomplete="email" oninput="onEmailChange('p')" />
+            <button type="button" class="btn-send-otp" id="pSendBtn" onclick="sendOtp('p')" disabled>Send OTP</button>
+          </div>
+          <div class="otp-entry" id="pOtpEntry">
+            <label>Enter the 6-digit code sent to your email</label>
+            <div class="otp-input-row">
+              <input type="text" id="pOtpInput" maxlength="6" inputmode="numeric" placeholder="______" />
+              <button type="button" class="btn-verify-otp" onclick="verifyOtp('p')">Verify</button>
+            </div>
+            <div class="resend-row" id="pResendRow">
+              Didn't get it? <a onclick="resendOtp('p')">Resend</a> <span class="countdown" id="pCountdown"></span>
+            </div>
+          </div>
+          <div class="ev-status" id="pEvStatus"></div>
+        </div>
+
+        <div class="field"><label>Phone <span style="color:var(--g400);font-weight:400">(optional)</span></label><input name="Phone" type="tel" placeholder="e.g. 9876543210" /></div>
+
+        <button type="submit" id="pSubmit" class="btn-submit" disabled>Create Passenger Account</button>
+      </form>
+    </div>
+
+    <!-- ── Driver form ── -->
+    <div id="driverForm" style="display:none">
+      <form asp-action="RegisterDriver" asp-controller="Account" method="post" enctype="multipart/form-data" id="dForm" onsubmit="return checkVerified('d')">
+        <div asp-validation-summary="All" class="alert-err" style="display:none" id="dServerErrors"></div>
+
+        <div class="field"><label>Full name</label><input name="Name" placeholder="Your full name" required /></div>
+        <div class="field"><label>Password</label><input name="Password" type="password" placeholder="At least 8 characters" required minlength="8" /></div>
+
+        <!-- Email + OTP verification -->
+        <div class="email-verify-block" id="dEmailBlock">
+          <div style="font-size:.79rem;font-weight:600;margin-bottom:8px;color:var(--black)">Email <span style="color:#dc2626">*</span></div>
+          <div class="ev-row">
+            <input type="email" id="dEmail" name="Email" placeholder="email@example.com" required autocomplete="email" oninput="onEmailChange('d')" />
+            <button type="button" class="btn-send-otp" id="dSendBtn" onclick="sendOtp('d')" disabled>Send OTP</button>
+          </div>
+          <div class="otp-entry" id="dOtpEntry">
+            <label>Enter the 6-digit code sent to your email</label>
+            <div class="otp-input-row">
+              <input type="text" id="dOtpInput" maxlength="6" inputmode="numeric" placeholder="______" />
+              <button type="button" class="btn-verify-otp" onclick="verifyOtp('d')">Verify</button>
+            </div>
+            <div class="resend-row" id="dResendRow">
+              Didn't get it? <a onclick="resendOtp('d')">Resend</a> <span class="countdown" id="dCountdown"></span>
+            </div>
+          </div>
+          <div class="ev-status" id="dEvStatus"></div>
+        </div>
+
+        <div class="field"><label>Phone <span style="color:var(--g400);font-weight:400">(optional)</span></label><input name="Phone" type="tel" placeholder="e.g. 9876543210" /></div>
+
+        <div class="section-title">Vehicle Details</div>
+        <div class="field-row">
+          <div class="field"><label>License number</label><input name="LicenseNo" placeholder="DL-XXXXXXXXXX" required /></div>
+          <div class="field"><label>Experience (yrs)</label><input name="Experience" type="number" min="0" placeholder="e.g. 3" required /></div>
+        </div>
+        <div class="field">
+          <label>Vehicle model</label>
+          <div class="vm-search" id="vmSearchBox">
+            <input type="text" name="CarModel" id="vmSearchInput" placeholder="Search model e.g. WagonR, Innova…" autocomplete="off" required />
+            <input type="hidden" name="VehicleModelId" id="VehicleModelId" value="" />
+            <div class="vm-menu" id="vmMenu"></div>
+          </div>
+          <div class="vm-cat-hint" id="vmCatHint">Pick a model from the list, or type a custom name</div>
+          <div id="vmManualWrap" style="display:none;margin-top:10px">
+            <label style="display:block;font-size:.79rem;font-weight:600;margin-bottom:5px">Cab type <span style="font-weight:400;color:#9e9e9e">(required for custom model)</span></label>
+            <select name="CabTypeId" id="vmCabTypeId" style="width:100%;padding:11px 14px;border:1.5px solid var(--g200);border-radius:12px;font-size:.88rem;font-family:inherit;background:#fff">
+              <option value="">Select cab type…</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Vehicle number</label><input name="VehicleNo" placeholder="KL-01-AB-1234" required /></div>
+          <div class="field"><label>Vehicle color</label><input name="VehicleColor" placeholder="e.g. White" /></div>
+        </div>
+        <div class="field">
+          <label>License document</label>
+          <label class="upload-box" for="licFile"><i class="bi bi-cloud-upload me-1"></i><span id="licName">Click to upload image or PDF</span></label>
+          <input name="LicenseImage" type="file" id="licFile" accept="image/*,.pdf" required style="display:none" onchange="document.getElementById('licName').textContent=this.files[0].name" />
+        </div>
+        <button type="submit" id="dSubmit" class="btn-submit" disabled>Register as Driver</button>
+      </form>
+    </div>
+
+    <div class="bottom-txt">Already have an account? <a asp-controller="Account" asp-action="Login">Log in</a></div>
+  </div>
+</div>
+
+<script>
+// ── Role tabs ─────────────────────────────────────────────────────────────────
+function setRole(r) {
+  var isP = r === 'passenger';
+  document.getElementById('passengerForm').style.display = isP ? 'block' : 'none';
+  document.getElementById('driverForm').style.display    = isP ? 'none'  : 'block';
+  document.getElementById('tab-pass').classList.toggle('active', isP);
+  document.getElementById('tab-drv').classList.toggle('active', !isP);
+}
+
+// ── Email validation helper ───────────────────────────────────────────────────
+function isValidEmail(e) { return /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/.test(e); }
+
+function onEmailChange(prefix) {
+  var email = document.getElementById(prefix + 'Email').value.trim();
+  var sendBtn = document.getElementById(prefix + 'SendBtn');
+  sendBtn.disabled = !isValidEmail(email);
+  // If email changes after verify, reset verification
+  if (_verified[prefix]) resetVerification(prefix);
+}
+
+// ── State ─────────────────────────────────────────────────────────────────────
+var _verified   = { p: false, d: false };
+var _cdTimers   = { p: null,  d: null  };
+
+function resetVerification(prefix) {
+  _verified[prefix] = false;
+  document.getElementById(prefix + 'Submit').disabled = true;
+  document.getElementById(prefix + 'EmailBlock').classList.remove('verified');
+  var st = document.getElementById(prefix + 'EvStatus');
+  st.className = 'ev-status'; st.textContent = '';
+  document.getElementById(prefix + 'OtpEntry').style.display = 'none';
+  document.getElementById(prefix + 'OtpInput').value = '';
+}
+
+// ── Send OTP ──────────────────────────────────────────────────────────────────
+async function sendOtp(prefix) {
+  var email   = document.getElementById(prefix + 'Email').value.trim();
+  var sendBtn = document.getElementById(prefix + 'SendBtn');
+  if (!isValidEmail(email)) return;
+
+  sendBtn.disabled = true;
+  sendBtn.textContent = 'Sending…';
+
+  var purpose = prefix === 'p' ? 'register_pass' : 'register_driver';
+  var res = await fetch('/Account/SendEmailOtp', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, purpose })
+  }).then(function(r) { return r.json(); }).catch(function() { return { success: false, message: 'Network error.' }; });
+
+  if (!res.success) {
+    showStatus(prefix, res.message, false);
+    sendBtn.disabled = false;
+    sendBtn.textContent = 'Send OTP';
+    return;
+  }
+
+  sendBtn.textContent = 'Resend';
+
+  // Dev mode: SMTP not configured — OTP returned directly, auto-fill and verify
+  if (res.devOtp) {
+    document.getElementById(prefix + 'OtpEntry').style.display = 'block';
+    document.getElementById(prefix + 'OtpInput').value = res.devOtp;
+    showStatus(prefix, '⚠ Dev mode — OTP: ' + res.devOtp + ' (auto-filled)', true);
+    startCountdown(prefix, 60);
+    // Auto-verify immediately
+    await verifyOtp(prefix);
+    return;
+  }
+
+  document.getElementById(prefix + 'OtpEntry').style.display = 'block';
+  document.getElementById(prefix + 'OtpInput').focus();
+  showStatus(prefix, 'Code sent! Check your inbox (and spam folder).', true);
+  startCountdown(prefix, 60);
+}
+
+async function resendOtp(prefix) {
+  if (_cdTimers[prefix]) return; // still counting down
+  await sendOtp(prefix);
+}
+
+// ── Verify OTP ────────────────────────────────────────────────────────────────
+async function verifyOtp(prefix) {
+  var code = document.getElementById(prefix + 'OtpInput').value.trim();
+  if (code.length < 6) { showStatus(prefix, 'Enter the full 6-digit code.', false); return; }
+
+  var res = await fetch('/Account/VerifyEmailOtp', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code })
+  }).then(function(r) { return r.json(); }).catch(function() { return { success: false, message: 'Network error.' }; });
+
+  if (!res.success) {
+    showStatus(prefix, res.message, false);
+    document.getElementById(prefix + 'OtpInput').value = '';
+    document.getElementById(prefix + 'OtpInput').focus();
+    return;
+  }
+
+  _verified[prefix] = true;
+  document.getElementById(prefix + 'EmailBlock').classList.add('verified');
+  document.getElementById(prefix + 'OtpEntry').style.display = 'none';
+  document.getElementById(prefix + 'Submit').disabled = false;
+  showStatus(prefix, '✓ Email verified', true);
+  if (_cdTimers[prefix]) { clearInterval(_cdTimers[prefix]); _cdTimers[prefix] = null; }
+}
+
+// ── Countdown resend timer ────────────────────────────────────────────────────
+function startCountdown(prefix, seconds) {
+  if (_cdTimers[prefix]) clearInterval(_cdTimers[prefix]);
+  var resendRow = document.getElementById(prefix + 'ResendRow');
+  var cdEl      = document.getElementById(prefix + 'Countdown');
+  resendRow.style.display = 'block';
+  cdEl.textContent = '(' + seconds + 's)';
+
+  _cdTimers[prefix] = setInterval(function() {
+    seconds--;
+    cdEl.textContent = seconds > 0 ? '(' + seconds + 's)' : '';
+    if (seconds <= 0) {
+      clearInterval(_cdTimers[prefix]);
+      _cdTimers[prefix] = null;
+      cdEl.textContent = '';
+    }
+  }, 1000);
+}
+
+// ── Status display ────────────────────────────────────────────────────────────
+function showStatus(prefix, msg, ok) {
+  var el = document.getElementById(prefix + 'EvStatus');
+  el.className = 'ev-status ' + (ok ? 'success' : 'error');
+  el.innerHTML = (ok ? '<i class="bi bi-check-circle-fill"></i> ' : '<i class="bi bi-exclamation-circle-fill"></i> ') + msg;
+}
+
+// ── Guard form submit ─────────────────────────────────────────────────────────
+function checkVerified(prefix) {
+  if (!_verified[prefix]) {
+    showStatus(prefix, 'Please verify your email before submitting.', false);
+    document.getElementById(prefix + 'Email').focus();
+    return false;
+  }
+  return true;
+}
+
+// ── Show server-side validation errors ───────────────────────────────────────
+(function() {
+  var pErr = document.querySelector('#pForm [data-valmsg-summary]') ||
+             document.querySelector('#pForm .text-danger');
+  if (pErr && pErr.textContent.trim()) {
+    var box = document.getElementById('pServerErrors');
+    box.textContent = pErr.textContent.trim();
+    box.style.display = 'block';
+  }
+  var dErr = document.querySelector('#dForm [data-valmsg-summary]') ||
+             document.querySelector('#dForm .text-danger');
+  if (dErr && dErr.textContent.trim()) {
+    var box2 = document.getElementById('dServerErrors');
+    box2.textContent = dErr.textContent.trim();
+    box2.style.display = 'block';
+    setRole('driver');
+  }
+}());
+
+// ── Vehicle model searchable dropdown ─────────────────────────────────────────
+(function(){
+  var input = document.getElementById('vmSearchInput');
+  var hidden = document.getElementById('VehicleModelId');
+  var menu = document.getElementById('vmMenu');
+  var hint = document.getElementById('vmCatHint');
+  var manualWrap = document.getElementById('vmManualWrap');
+  var cabSelect = document.getElementById('vmCabTypeId');
+  if(!input || !menu) return;
+  var models = [];
+  var cabTypes = [];
+  var timer = null;
+
+  function fillCabTypes(list){
+    cabTypes = list || [];
+    var cur = cabSelect.value;
+    cabSelect.innerHTML = '<option value="">Select cab type…</option>';
+    cabTypes.forEach(function(c){
+      var opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = c.name;
+      if(String(c.id) === String(cur)) opt.selected = true;
+      cabSelect.appendChild(opt);
+    });
+  }
+
+  function showManual(show){
+    manualWrap.style.display = show ? 'block' : 'none';
+    if(!show) cabSelect.value = '';
+  }
+
+  function render(list){
+    menu.innerHTML = '';
+    if(!list.length){
+      menu.innerHTML = '<div class="vm-opt" style="cursor:default;color:#9e9e9e">No matching models — pick cab type below</div>';
+      menu.classList.add('open');
+      showManual(true);
+      hint.textContent = 'Model not in list — select cab type manually';
+      hint.style.color = '#c2410c';
+      return;
+    }
+    showManual(false);
+    list.forEach(function(m){
+      var el = document.createElement('div');
+      el.className = 'vm-opt';
+      el.innerHTML = '<strong>'+m.name+'</strong><span>'+(m.category||'')+'</span>';
+      el.addEventListener('mousedown', function(e){
+        e.preventDefault();
+        input.value = m.name;
+        hidden.value = m.id;
+        hint.textContent = 'Cab type: ' + (m.category || '—');
+        hint.style.color = '#1a7d2e';
+        showManual(false);
+        menu.classList.remove('open');
+      });
+      menu.appendChild(el);
+    });
+    menu.classList.add('open');
+  }
+
+  function search(q){
+    fetch('/Account/GetVehicleModels?q='+encodeURIComponent(q||''))
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        if(res.cabTypes) fillCabTypes(res.cabTypes);
+        models = (res.models||[]);
+        render(models.slice(0,40));
+      }).catch(function(){});
+  }
+
+  input.addEventListener('focus', function(){ search(input.value); });
+  input.addEventListener('input', function(){
+    hidden.value = '';
+    hint.textContent = 'Pick a model from the list, or type a custom name';
+    hint.style.color = '';
+    clearTimeout(timer);
+    timer = setTimeout(function(){ search(input.value); }, 180);
+  });
+  document.addEventListener('click', function(e){
+    if(!document.getElementById('vmSearchBox').contains(e.target) && !manualWrap.contains(e.target))
+      menu.classList.remove('open');
+  });
+
+  var form = document.getElementById('dForm') || input.closest('form');
+  if(form){
+    form.addEventListener('submit', function(e){
+      if(form.style.display === 'none') return;
+      var hasModel = !!hidden.value;
+      var hasManual = input.value.trim() && cabSelect.value;
+      if(!hasModel && !hasManual){
+        e.preventDefault();
+        showManual(true);
+        hint.textContent = 'Select a model from the list, or pick a cab type for your custom name.';
+        hint.style.color = '#dc2626';
+        input.focus();
+      }
+    });
+  }
+
+  // Prefetch cab types
+  fetch('/Account/GetVehicleModels').then(function(r){ return r.json(); })
+    .then(function(res){ if(res.cabTypes) fillCabTypes(res.cabTypes); }).catch(function(){});
+})();
+</script>
+</body>
+</html>

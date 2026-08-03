@@ -1,0 +1,321 @@
+@{
+    Layout = null;
+    ViewData["Title"] = "About Us | SmartRide";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<link rel="icon" href="/logo/favicon.ico" sizes="any"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/logo/favicon-32x32.png"/>
+<link rel="icon" type="image/png" sizes="16x16" href="/logo/favicon-16x16.png"/>
+<link rel="apple-touch-icon" href="/logo/apple-touch-icon.png"/>
+<title>About Us | SmartRide</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--black:#000;--white:#fff;--g50:#f8f8f8;--g100:#eee;--g200:#e0e0e0;--g400:#9e9e9e;--g600:#616161;--g800:#212121}
+html,body{height:100%;scroll-behavior:smooth}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--white);color:var(--black);overflow-x:hidden}
+a{text-decoration:none}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:64px;background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--g100)}
+.nav-logo{font-size:1.4rem;font-weight:700;color:var(--black);letter-spacing:-.5px}
+.nav-links{display:flex;gap:8px;align-items:center}
+.nav-link{padding:9px 16px;border-radius:8px;font-size:.88rem;font-weight:500;color:var(--g800);transition:.2s}
+.nav-link:hover{background:var(--g100)}
+.nav-link-active{font-weight:700;color:var(--black)}
+.nav-divider{width:1px;height:20px;background:var(--g200);margin:0 4px}
+.nav-btn-signup{padding:9px 20px;border-radius:50px;font-size:.88rem;font-weight:600;color:var(--white);background:var(--black);transition:.2s}
+.nav-btn-signup:hover{background:var(--g800)}
+
+/* ── HERO ── */
+.about-hero{padding:160px 80px 100px;background:var(--black);color:var(--white);position:relative;overflow:hidden}
+.about-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 70% 50%,rgba(255,255,255,.04) 0%,transparent 60%)}
+.about-hero-tag{font-size:.78rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:24px}
+.about-hero h1{font-size:4rem;font-weight:800;line-height:1.06;letter-spacing:-2px;max-width:700px}
+
+/* ── MISSION ── */
+.mission-section{padding:100px 80px;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
+.mission-section .mission-quote{font-size:2rem;font-weight:700;line-height:1.25;letter-spacing:-.8px;color:var(--black)}
+.mission-section .mission-body p{font-size:1rem;color:var(--g600);line-height:1.7;margin-bottom:20px}
+
+/* ── VALUES ── */
+.values-section{padding:88px 80px;background:var(--g50)}
+.values-section h2{font-size:2.6rem;font-weight:800;letter-spacing:-1px;margin-bottom:56px}
+.values-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.value-card{padding:40px 32px;background:var(--white);border-radius:20px;border:1px solid var(--g100)}
+.value-icon{width:52px;height:52px;background:var(--black);border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:24px}
+.value-icon i{color:var(--white);font-size:1.4rem}
+.value-card h3{font-size:1.15rem;font-weight:700;margin-bottom:12px}
+.value-card p{font-size:.875rem;color:var(--g600);line-height:1.6}
+
+/* ── SUSTAINABILITY ── */
+.sustain-section{padding:88px 80px;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.sustain-section h2{font-size:2.6rem;font-weight:800;letter-spacing:-1px;margin-bottom:20px}
+.sustain-section p{font-size:1rem;color:var(--g600);line-height:1.7;margin-bottom:20px}
+.sustain-visual{border-radius:24px;background:var(--black);overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:380px;position:relative}
+.sustain-visual-inner{text-align:center;color:rgba(255,255,255,.12);padding:40px}
+.sustain-visual-inner i{font-size:6rem;display:block;margin-bottom:16px}
+.sustain-visual-inner span{font-size:1rem;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.goal-badge{position:absolute;bottom:32px;left:32px;background:rgba(255,255,255,.1);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:16px 20px;color:var(--white)}
+.goal-badge-num{font-size:1.8rem;font-weight:800;letter-spacing:-1px}
+.goal-badge-label{font-size:.75rem;color:rgba(255,255,255,.55);margin-top:2px}
+
+/* ── BEYOND RIDES ── */
+.beyond-section{padding:88px 80px;background:var(--g50)}
+.beyond-section h2{font-size:2.6rem;font-weight:800;letter-spacing:-1px;margin-bottom:56px}
+.beyond-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.beyond-card{padding:36px;background:var(--white);border-radius:20px;border:1px solid var(--g100);display:flex;gap:20px}
+.beyond-card-icon{width:52px;height:52px;background:var(--black);border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.beyond-card-icon i{color:var(--white);font-size:1.35rem}
+.beyond-card h4{font-size:1rem;font-weight:700;margin-bottom:8px}
+.beyond-card p{font-size:.875rem;color:var(--g600);line-height:1.55}
+
+/* ── SAFETY ── */
+.safety-section{padding:88px 80px;background:var(--black);color:var(--white)}
+.safety-section h2{font-size:2.6rem;font-weight:800;letter-spacing:-1px;margin-bottom:20px}
+.safety-section .safety-sub{font-size:1rem;color:rgba(255,255,255,.6);line-height:1.7;max-width:580px;margin-bottom:56px}
+.safety-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.safety-card{padding:36px 30px;background:rgba(255,255,255,.05);border-radius:20px;border:1px solid rgba(255,255,255,.08)}
+.safety-card i{font-size:2rem;margin-bottom:20px;color:rgba(255,255,255,.8)}
+.safety-card h4{font-size:1rem;font-weight:700;margin-bottom:10px}
+.safety-card p{font-size:.875rem;color:rgba(255,255,255,.5);line-height:1.55}
+
+/* ── COMPANY INFO ── */
+.company-section{padding:88px 80px}
+.company-section h2{font-size:2.6rem;font-weight:800;letter-spacing:-1px;margin-bottom:16px}
+.company-section .company-intro{font-size:1rem;color:var(--g600);line-height:1.7;max-width:600px;margin-bottom:56px}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.info-card{padding:36px 30px;border-radius:20px;background:var(--g50);border:1px solid var(--g100)}
+.info-card h4{font-size:1rem;font-weight:700;margin-bottom:10px}
+.info-card p{font-size:.875rem;color:var(--g600);line-height:1.55}
+
+/* ── CTA / JOIN ── */
+.join-section{padding:100px 80px;text-align:center;border-top:1px solid var(--g100)}
+.join-section h2{font-size:3rem;font-weight:800;letter-spacing:-1.5px;margin-bottom:16px}
+.join-section p{font-size:1rem;color:var(--g600);margin-bottom:40px}
+.join-actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.btn-primary-pill{padding:15px 32px;border-radius:50px;font-size:.95rem;font-weight:700;background:var(--black);color:var(--white);border:none;cursor:pointer;transition:.2s;font-family:'Inter',sans-serif;display:inline-block}
+.btn-primary-pill:hover{background:var(--g800)}
+.btn-outline-pill{padding:15px 32px;border-radius:50px;font-size:.95rem;font-weight:600;background:transparent;color:var(--black);border:2px solid var(--black);cursor:pointer;transition:.2s;font-family:'Inter',sans-serif;display:inline-block}
+.btn-outline-pill:hover{background:var(--g50)}
+
+/* ── FOOTER ── */
+footer{background:var(--black);color:rgba(255,255,255,.45);border-top:1px solid rgba(255,255,255,.08);padding:28px 80px;display:flex;align-items:center;justify-content:space-between;font-size:.8rem}
+footer a{color:rgba(255,255,255,.45);margin-left:24px;transition:.2s}
+footer a:hover{color:var(--white)}
+
+/* ── RESPONSIVE ── */
+@@media(max-width:1024px){
+  .about-hero{padding:120px 40px 80px}
+  .about-hero h1{font-size:2.8rem}
+  .mission-section{grid-template-columns:1fr;padding:64px 40px;gap:40px}
+  .values-section{padding:64px 40px}
+  .values-grid{grid-template-columns:1fr 1fr}
+  .sustain-section{grid-template-columns:1fr;padding:64px 40px;gap:48px}
+  .beyond-section{padding:64px 40px}
+  .safety-section{padding:64px 40px}
+  .safety-grid{grid-template-columns:1fr}
+  .company-section{padding:64px 40px}
+  .info-grid{grid-template-columns:1fr}
+  .join-section{padding:72px 40px}
+  footer{padding:24px 40px;flex-direction:column;gap:16px;text-align:center}
+}
+@@media(max-width:640px){
+  nav{padding:0 20px}
+  .nav-links .nav-link:not(.nav-link-active){display:none}
+  .about-hero{padding:100px 24px 64px}
+  .about-hero h1{font-size:2.1rem}
+  .mission-section{padding:56px 24px}
+  .mission-section .mission-quote{font-size:1.5rem}
+  .values-section{padding:56px 24px}
+  .values-grid{grid-template-columns:1fr}
+  .beyond-section{padding:56px 24px}
+  .beyond-grid{grid-template-columns:1fr}
+  .safety-section{padding:56px 24px}
+  .company-section{padding:56px 24px}
+  .join-section{padding:56px 24px}
+  .join-section h2{font-size:2.1rem}
+  footer{padding:20px 24px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" asp-controller="Home" asp-action="Index">SmartRide</a>
+  <div class="nav-links">
+    <a class="nav-link" asp-controller="Home" asp-action="Index">Ride</a>
+    <a class="nav-link" asp-controller="Home" asp-action="Drive">Drive</a>
+    <a class="nav-link nav-link-active" asp-controller="Home" asp-action="About">About</a>
+    <span class="nav-divider"></span>
+    <a class="nav-link" asp-controller="Account" asp-action="Login">Log in</a>
+    <a class="nav-btn-signup" asp-controller="Account" asp-action="Register">Sign up</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="about-hero">
+  <div class="about-hero-tag">About SmartRide</div>
+  <h1>We reimagine the way<br>the world moves<br>for the better</h1>
+</section>
+
+<!-- MISSION -->
+<section class="mission-section">
+  <div>
+    <p class="mission-quote">Movement is what we power. It runs through our veins and gets us out of bed each morning — pushing us to reimagine how we can move better.</p>
+  </div>
+  <div class="mission-body">
+    <p>For you. For all the places you want to go. For all the things you want to get. For all the ways you want to earn. Across every city we serve, in real time, at the speed of now.</p>
+    <p>SmartRide was founded with a single belief: technology should make everyday travel simpler, safer, and more accessible for everyone — whether you're in the back seat or behind the wheel.</p>
+    <p>Today we connect thousands of riders and drivers every day, and we're just getting started.</p>
+  </div>
+</section>
+
+<!-- VALUES -->
+<section class="values-section">
+  <h2>What we stand for</h2>
+  <div class="values-grid">
+    <div class="value-card">
+      <div class="value-icon"><i class="bi bi-people-fill"></i></div>
+      <h3>People first</h3>
+      <p>Every decision starts with the question: does this make life better for our riders, drivers, and communities?</p>
+    </div>
+    <div class="value-card">
+      <div class="value-icon"><i class="bi bi-eye"></i></div>
+      <h3>Radical transparency</h3>
+      <p>We believe honest communication builds trust. We show you the full fare breakdown, every time, before you confirm.</p>
+    </div>
+    <div class="value-card">
+      <div class="value-icon"><i class="bi bi-lightning-charge-fill"></i></div>
+      <h3>Move fast, stay safe</h3>
+      <p>Speed and safety aren't opposites. We invest in both — fast matching technology paired with rigorous driver verification.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SUSTAINABILITY -->
+<section class="sustain-section">
+  <div>
+    <div style="font-size:.78rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--g400);margin-bottom:16px">Sustainability</div>
+    <h2>A cleaner ride<br>for everyone</h2>
+    <p>SmartRide is committed to reducing its environmental footprint. We're working toward a future where every trip on our platform is zero-emission — whether by electric vehicle, public transit, or micro-mobility.</p>
+    <p>It is our responsibility as a growing mobility platform to aggressively tackle the challenge of climate change. We partner with NGOs, city governments, and the private sector to help accelerate a clean, just transition.</p>
+  </div>
+  <div class="sustain-visual">
+    <div class="sustain-visual-inner">
+      <i class="bi bi-tree"></i>
+      <span>Zero emissions by 2040</span>
+    </div>
+    <div class="goal-badge">
+      <div class="goal-badge-num">2040</div>
+      <div class="goal-badge-label">Target year — 100% zero-emission rides</div>
+    </div>
+  </div>
+</section>
+
+<!-- BEYOND RIDES -->
+<section class="beyond-section">
+  <h2>Rides and beyond</h2>
+  <div class="beyond-grid">
+    <div class="beyond-card">
+      <div class="beyond-card-icon"><i class="bi bi-geo-alt-fill"></i></div>
+      <div>
+        <h4>Getting you places</h4>
+        <p>From point A to point B, our core ride service is reliable, transparent, and always just a tap away.</p>
+      </div>
+    </div>
+    <div class="beyond-card">
+      <div class="beyond-card-icon"><i class="bi bi-currency-rupee"></i></div>
+      <div>
+        <h4>Helping drivers earn</h4>
+        <p>We're committed to fair driver compensation — competitive base fares, surge bonuses, and weekly payouts with no surprises.</p>
+      </div>
+    </div>
+    <div class="beyond-card">
+      <div class="beyond-card-icon"><i class="bi bi-building"></i></div>
+      <div>
+        <h4>Corporate travel</h4>
+        <p>Seamless employee travel solutions for businesses — consolidated billing, usage dashboards, and priority support.</p>
+      </div>
+    </div>
+    <div class="beyond-card">
+      <div class="beyond-card-icon"><i class="bi bi-heart-pulse-fill"></i></div>
+      <div>
+        <h4>Accessible mobility</h4>
+        <p>Removing barriers to healthcare, essential services, and everyday life for riders who need us most.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SAFETY -->
+<section class="safety-section">
+  <h2>Your safety drives us</h2>
+  <p class="safety-sub">Whether you're in the back seat or behind the wheel, safety is essential. We partner with advocates and build technology to help protect everyone on our platform.</p>
+  <div class="safety-grid">
+    <div class="safety-card">
+      <i class="bi bi-shield-check"></i>
+      <h4>Driver verification</h4>
+      <p>Every driver is background-checked, document-verified, and approved by our team before their first ride.</p>
+    </div>
+    <div class="safety-card">
+      <i class="bi bi-exclamation-triangle"></i>
+      <h4>SOS emergency alerts</h4>
+      <p>One tap SOS button for riders and drivers — sends a live alert with location to our safety team instantly.</p>
+    </div>
+    <div class="safety-card">
+      <i class="bi bi-star-fill"></i>
+      <h4>Mutual ratings</h4>
+      <p>Riders rate drivers and drivers rate riders — keeping our community respectful, accountable, and safe.</p>
+    </div>
+  </div>
+</section>
+
+<!-- COMPANY INFO -->
+<section class="company-section">
+  <h2>Company info</h2>
+  <p class="company-intro">We're building a culture within SmartRide that emphasises doing the right thing — for riders, drivers, and every community we operate in.</p>
+  <div class="info-grid">
+    <div class="info-card">
+      <h4>Ethics &amp; Compliance</h4>
+      <p>Our integrity programme outlines our commitment to ethical operations at every level. We achieve this through transparent policies and open escalation channels.</p>
+    </div>
+    <div class="info-card">
+      <h4>Stay in the loop</h4>
+      <p>Get announcements about partnerships, app updates, and new city launches as they happen — near you and around the country.</p>
+    </div>
+    <div class="info-card">
+      <h4>Press &amp; Media</h4>
+      <p>Find the latest SmartRide news, product updates, and corporate responsibility initiatives in our newsroom.</p>
+    </div>
+  </div>
+</section>
+
+<!-- JOIN -->
+<section class="join-section">
+  <h2>Come reimagine<br>with us</h2>
+  <p>Whether you want to ride, drive, or build — there's a place for you at SmartRide.</p>
+  <div class="join-actions">
+    <a class="btn-primary-pill" asp-controller="Account" asp-action="Register">Create an account</a>
+    <a class="btn-outline-pill" asp-controller="Home" asp-action="Drive">Start driving</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span>© 2026 SmartRide. All rights reserved.</span>
+  <div>
+    <a asp-controller="Home" asp-action="About">About</a>
+    <a asp-controller="Account" asp-action="Login">Log in</a>
+    <a asp-controller="Account" asp-action="Register">Sign up</a>
+  </div>
+</footer>
+
+</body>
+</html>

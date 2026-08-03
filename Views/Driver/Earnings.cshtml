@@ -1,0 +1,261 @@
+@model IEnumerable<SmartRide.Models.DriverCommission>
+@{
+    Layout = null;
+    decimal totalDue           = ViewBag.TotalDue;
+    decimal totalPendingPayout = ViewBag.TotalPendingPayout;
+    decimal totalSettled       = ViewBag.TotalSettled;
+    bool    isBlocked          = ViewBag.IsBlocked;
+    string  driverName         = ViewBag.DriverName ?? "Driver";
+    string  driverProfilePic   = ViewBag.DriverProfilePic ?? "";
+    string  driverUpiId        = ViewBag.DriverUpiId ?? "";
+    string  driverQrPath       = ViewBag.DriverQrPath ?? "";
+    int     activeRideCount    = ViewBag.ActiveRideCount != null ? (int)ViewBag.ActiveRideCount : 0;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SmartRide – Earnings &amp; Commission</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--black:#000;--white:#fff;--g50:#f8f8f8;--g100:#eee;--g200:#e0e0e0;--g400:#9e9e9e;--g600:#616161}
+body{font-family:'Inter',sans-serif;background:var(--g50);color:var(--black);display:flex;height:100vh;overflow:hidden}
+.sidebar{width:220px;background:var(--white);border-right:1px solid var(--g100);display:flex;flex-direction:column;flex-shrink:0;height:100vh;transition:width .25s cubic-bezier(.4,0,.2,1);overflow:hidden}
+.sidebar.collapsed{width:64px}
+.sb-logo{padding:14px 12px 12px;border-bottom:1px solid var(--g100);display:flex;align-items:center;gap:9px;min-height:58px;overflow:hidden}
+.sb-logo-mark{display:flex;align-items:center;justify-content:center;width:32px;height:32px;flex-shrink:0;border-radius:0;overflow:hidden;background:transparent}
+.sb-logo-mark img{width:32px;height:32px;object-fit:contain}
+.sb-logo-text{font-size:1.05rem;font-weight:700;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;transition:opacity .2s,max-width .2s;max-width:140px}
+.sidebar.collapsed .sb-logo-text{opacity:0;max-width:0}
+.sb-toggle{margin-left:auto;flex-shrink:0;width:26px;height:26px;border-radius:7px;border:1.5px solid var(--g200);background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--g600);transition:background .2s,border-color .2s;padding:0;font-size:.75rem}
+.sb-toggle:hover{background:var(--g50);border-color:#111;color:#111}
+.sb-toggle i{transition:transform .25s}
+.sidebar.collapsed .sb-toggle i{transform:rotate(180deg)}
+.sb-nav{flex:1;padding:10px 8px;overflow:hidden}
+.sb-link{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;font-size:.88rem;font-weight:500;color:var(--g600);text-decoration:none;cursor:pointer;transition:.2s;margin-bottom:2px;white-space:nowrap;overflow:hidden}
+.sb-link i{font-size:1rem;width:18px;flex-shrink:0}
+.sb-link-label{overflow:hidden;transition:opacity .18s,max-width .18s;max-width:160px;opacity:1;white-space:nowrap}
+.sidebar.collapsed .sb-link-label{opacity:0;max-width:0}
+.sidebar.collapsed .sb-link{padding:11px 14px;justify-content:center;gap:0}
+.sidebar.collapsed .sb-badge{display:none!important}
+.sb-link:hover,.sb-link.active{background:var(--g50);color:var(--black)}
+.sb-link.active{font-weight:600}
+.sb-link.sb-major{position:relative;font-weight:700;color:#111}
+.sb-link.sb-major::before{content:'';position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:2px;background:#111}
+.sb-badge{margin-left:auto;background:#111;color:#fff;border-radius:50px;padding:1px 8px;font-size:.7rem;font-weight:700;min-width:18px;text-align:center}
+.sb-badge.is-zero{background:var(--g200);color:var(--g600)}
+.sb-footer{padding:12px 8px;border-top:1px solid var(--g100);overflow:hidden}
+.sb-user{display:flex;align-items:center;gap:10px;margin-bottom:10px;overflow:hidden}
+.sb-av{width:36px;height:36px;border-radius:50%;background:var(--g100);display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;overflow:hidden}
+.sb-uname,.sb-role{white-space:nowrap;overflow:hidden;transition:opacity .18s,max-width .18s;max-width:140px}
+.sb-uname{font-size:.85rem;font-weight:600}
+.sb-role{font-size:.75rem;color:var(--g400)}
+.sidebar.collapsed .sb-uname,.sidebar.collapsed .sb-role{opacity:0;max-width:0}
+.sidebar.collapsed .sb-footer .sb-user{justify-content:center}
+.btn-logout{width:100%;padding:9px;border-radius:10px;border:1px solid var(--g200);background:transparent;font-size:.82rem;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;transition:.2s;white-space:nowrap;overflow:hidden}
+.btn-logout:hover{background:var(--black);color:var(--white);border-color:var(--black)}
+.sidebar.collapsed .btn-logout{font-size:0;width:36px;height:36px;margin:0 auto;display:flex;align-items:center;justify-content:center;border-radius:50%;padding:0}
+.sidebar.collapsed .btn-logout::after{content:'\F1C3';font-family:'bootstrap-icons';font-size:.95rem;color:var(--g600)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{padding:14px 28px;background:var(--white);border-bottom:1px solid var(--g100);display:flex;align-items:center;justify-content:space-between}
+.topbar h2{font-size:1.15rem;font-weight:700}
+.content{flex:1;overflow-y:auto;padding:24px 28px;display:flex;flex-direction:column;gap:20px}
+.blocked-banner{background:#fef2f2;border:1.5px solid #fecaca;border-radius:14px;padding:14px 18px;display:flex;align-items:center;gap:12px}
+.blocked-banner i{font-size:1.2rem;color:#dc2626;flex-shrink:0}
+.blocked-banner-text{font-size:.84rem;font-weight:600;color:#dc2626;line-height:1.4}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--white);border-radius:14px;padding:20px;border:1px solid var(--g100)}
+.card-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--g400);margin-bottom:8px}
+.card-val{font-size:1.6rem;font-weight:800;letter-spacing:-.5px}
+.card-val.red{color:#dc2626}.card-val.green{color:#16a34a}.card-val.muted{color:var(--g600)}
+.card-sub{font-size:.73rem;color:var(--g400);margin-top:4px}
+.section-hd{font-size:.9rem;font-weight:700}
+.tbl-card{background:var(--white);border-radius:14px;border:1px solid var(--g100);overflow:hidden}
+.tbl-hd{padding:14px 18px;border-bottom:1px solid var(--g100);font-weight:600;font-size:.9rem;display:flex;align-items:center;justify-content:space-between}
+table{width:100%;border-collapse:collapse}
+th{padding:10px 14px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--g600);text-align:left;background:var(--g50);border-bottom:1px solid var(--g100)}
+td{padding:12px 14px;font-size:.84rem;border-bottom:1px solid var(--g100);vertical-align:middle}
+tr:last-child td{border:none}
+.bdg{display:inline-block;padding:3px 10px;border-radius:50px;font-size:.72rem;font-weight:700}
+.bdg-due{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+.bdg-payout{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.bdg-settled{background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0}
+.empty{text-align:center;padding:40px;color:var(--g400);font-size:.88rem}
+.pay-btn{padding:8px 18px;border-radius:50px;background:var(--black);color:var(--white);border:none;font-size:.8rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:.2s}
+.pay-btn:hover{background:#333}
+.pay-btn:disabled{background:var(--g200);color:var(--g400);cursor:not-allowed}
+</style>
+</head>
+<body>
+
+<div class="sidebar" id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-mark"><img src="/logo/android-chrome-192x192.png" alt="SmartRide"/></div>
+    <span class="sb-logo-text">SmartRide</span>
+    <button class="sb-toggle" onclick="_toggleSidebar()" title="Toggle sidebar" aria-label="Toggle sidebar"><i class="bi bi-chevron-left"></i></button>
+  </div>
+  <nav class="sb-nav">
+    <a class="sb-link" asp-controller="Driver" asp-action="Dashboard"><i class="bi bi-grid"></i><span class="sb-link-label"> Dashboard</span></a>
+    <a class="sb-link" href="/Driver/Dashboard#requests"><i class="bi bi-clock-history"></i><span class="sb-link-label"> Requests</span></a>
+    <a class="sb-link sb-major" href="/Driver/Dashboard#active"><i class="bi bi-car-front-fill"></i><span class="sb-link-label"> Active Rides</span> <span class="sb-badge @(activeRideCount==0?"is-zero":"")">@activeRideCount</span></a>
+    <a class="sb-link" asp-controller="Driver" asp-action="RideHistory"><i class="bi bi-list-ul"></i><span class="sb-link-label"> History</span></a>
+    <a class="sb-link active" asp-controller="Driver" asp-action="Earnings"><i class="bi bi-wallet2"></i><span class="sb-link-label"> Earnings</span></a>
+  </nav>
+  <div class="sb-footer">
+    <a href="/Driver/EditProfile" style="text-decoration:none;color:inherit">
+      <div class="sb-user" style="cursor:pointer;border-radius:10px;padding:6px 4px;transition:.2s" onmouseenter="this.style.background='var(--g50)'" onmouseleave="this.style.background='transparent'">
+        <div class="sb-av">
+          @if(!string.IsNullOrEmpty(driverProfilePic)){
+            <img src="/images/profiles/@driverProfilePic" alt="" style="width:100%;height:100%;object-fit:cover"/>
+          } else {
+            <i class="bi bi-person-fill"></i>
+          }
+        </div>
+        <div><div class="sb-uname">@driverName</div><div class="sb-role" style="font-size:.7rem;color:#9e9e9e">View profile →</div></div>
+      </div>
+    </a>
+    <a asp-controller="Account" asp-action="Logout"><button class="btn-logout">Log out</button></a>
+  </div>
+</div>
+
+<div class="main">
+  <button id="sbUnhideBtn" onclick="_toggleSidebar()" title="Show sidebar" aria-label="Show sidebar"
+    style="display:none;position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:200;background:#111;color:#fff;border:none;border-radius:0 8px 8px 0;padding:12px 6px;cursor:pointer;box-shadow:2px 0 8px rgba(0,0,0,.12)">
+    <i class="bi bi-chevron-right" style="font-size:.75rem"></i>
+  </button>
+  <div class="topbar">
+    <h2>Earnings &amp; Commission</h2>
+    @if(totalDue > 0){
+      <button class="pay-btn" onclick="showPayDue()">Pay Due ₹@totalDue.ToString("0.00")</button>
+    }
+  </div>
+  <div class="content">
+
+    @if(isBlocked){
+    <div class="blocked-banner">
+      <i class="bi bi-exclamation-circle-fill"></i>
+      <div class="blocked-banner-text">Commission due ₹@totalDue.ToString("0.00") has reached ₹1 000 — you cannot accept new rides until you pay this amount to the company.</div>
+    </div>
+    }
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-label">Commission Due to Company</div>
+        <div class="card-val @(totalDue>0?"red":"muted")">₹@totalDue.ToString("0.00")</div>
+        <div class="card-sub">25% from Cash &amp; personal UPI rides</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Pending Payout from Company</div>
+        <div class="card-val @(totalPendingPayout>0?"green":"muted")">₹@totalPendingPayout.ToString("0.00")</div>
+        <div class="card-sub">Your 75% cut from Company QR rides</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Total Settled</div>
+        <div class="card-val muted">₹@totalSettled.ToString("0.00")</div>
+        <div class="card-sub">Commission already paid to company</div>
+      </div>
+    </div>
+
+    <div class="tbl-card">
+      <div class="tbl-hd"><span>Transaction History</span></div>
+      @if(Model != null && Model.Any()){
+      <table>
+        <thead><tr><th>Date</th><th>Trip #</th><th>Fare</th><th>Method</th><th>Commission (25%)</th><th>Your Payout (75%)</th><th>Status</th></tr></thead>
+        <tbody>
+          @foreach(var row in Model){
+          <tr>
+            <td style="color:var(--g600)">@row.CreatedAt.ToString("dd MMM, HH:mm")</td>
+            <td style="font-weight:600">#@row.TripId</td>
+            <td style="font-weight:700">₹@row.FareAmount.ToString("0.00")</td>
+            <td>
+              @if(row.PaymentMethod=="Cash"){<span><i class="bi bi-cash"></i> Cash</span>}
+              else if(row.PaymentMethod=="DriverUPI"){<span><i class="bi bi-phone"></i> Your UPI</span>}
+              else{<span><i class="bi bi-qr-code"></i> Company QR</span>}
+            </td>
+            <td>
+              @if(row.PaymentMethod=="CompanyQR"){<span style="color:var(--g400)">— (collected by company)</span>}
+              else{<span style="color:#dc2626;font-weight:600">₹@row.CommissionAmount.ToString("0.00")</span>}
+            </td>
+            <td>
+              @if(row.PaymentMethod=="CompanyQR"){<span style="color:#16a34a;font-weight:600">₹@row.DriverPayout.ToString("0.00")</span>}
+              else{<span style="color:var(--g600)">₹@row.DriverPayout.ToString("0.00")</span>}
+            </td>
+            <td>
+              @if(row.Status=="Due"){<span class="bdg bdg-due">Due</span>}
+              else if(row.Status=="PendingPayout"){<span class="bdg bdg-payout">Payout Pending</span>}
+              else{<span class="bdg bdg-settled">Settled</span>}
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+      } else {
+        <div class="empty"><i class="bi bi-receipt" style="font-size:2rem;display:block;margin-bottom:10px;opacity:.3"></i>No transactions yet</div>
+      }
+    </div>
+  </div>
+</div>
+
+<script>
+function showPayDue(){
+  var due = '@totalDue.ToString("0.00")';
+  var upiId = '@Html.Raw(driverUpiId.Replace("'","\\\'"))';
+  // Company payment details — driver pays this amount TO the company
+  var companyUpi = 'smartride@@company'; // replace with real company UPI
+  var companyName = 'SmartRide Company';
+  var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data='
+    + encodeURIComponent('upi://pay?pa='+companyUpi+'&pn='+encodeURIComponent(companyName)+'&am='+due+'&cu=INR&tn=SmartRide+Commission');
+
+  Swal.fire({
+    title:'Pay Commission Due',
+    html:`
+      <p style="font-size:.85rem;color:#666;margin-bottom:16px">
+        Pay <strong>₹${due}</strong> to SmartRide to clear your outstanding commission.
+      </p>
+      <div style="background:#f8f8f8;border:1px solid #e0e0e0;border-radius:12px;padding:16px;margin-bottom:14px">
+        <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#9e9e9e;margin-bottom:10px">Company UPI</div>
+        <div style="font-size:1rem;font-weight:700;color:#000;margin-bottom:10px">${companyUpi}</div>
+        <img src="${qrUrl}" style="width:160px;height:160px;border-radius:8px;display:block;margin:0 auto 8px" alt="Pay QR"/>
+        <div style="font-size:.75rem;color:#666;text-align:center">Scan with GPay / PhonePe / Paytm</div>
+      </div>
+      <div style="background:#f8f8f8;border:1px solid #e0e0e0;border-radius:12px;padding:14px">
+        <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#9e9e9e;margin-bottom:8px">Bank Details</div>
+        <div style="font-size:.83rem;line-height:1.8">
+          <b>Account Name:</b> SmartRide Pvt Ltd<br>
+          <b>Account No:</b> 1234567890<br>
+          <b>IFSC:</b> SBIN0001234<br>
+          <b>Bank:</b> State Bank of India<br>
+          <b>Amount:</b> ₹${due}
+        </div>
+      </div>`,
+    showCancelButton:true,
+    confirmButtonText:'I Have Paid',
+    cancelButtonText:'Later',
+    confirmButtonColor:'#000',
+    cancelButtonColor:'#888',
+    background:'#fff',
+    color:'#000',
+    width:480
+  }).then(function(r){
+    if(!r.isConfirmed) return;
+    // Mark all Due commissions as Settled
+    fetch('/Driver/MarkDueSettled',{method:'POST',headers:{'Content-Type':'application/json'}})
+      .then(function(res){return res.json();})
+      .then(function(d){
+        if(d.success){
+          Swal.fire({icon:'success',title:'Payment Recorded',text:'Your dues have been marked as settled. Thank you!',confirmButtonColor:'#000',background:'#fff',color:'#000'})
+            .then(function(){ location.reload(); });
+        }
+      });
+  });
+}
+</script>
+<script>
+(function(){try{if(localStorage.getItem('sbCollapsed')==='1'){document.getElementById('sidebar').classList.add('collapsed');var b=document.getElementById('sbUnhideBtn');if(b)b.style.display='flex';}}catch(e){}}());
+function _toggleSidebar(){var sb=document.getElementById('sidebar');var btn=document.getElementById('sbUnhideBtn');if(!sb)return;var c=sb.classList.toggle('collapsed');if(btn)btn.style.display=c?'flex':'none';try{localStorage.setItem('sbCollapsed',c?'1':'0');}catch(e){}}
+</script>
+</body>
+</html>

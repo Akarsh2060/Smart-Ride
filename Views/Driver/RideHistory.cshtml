@@ -1,0 +1,156 @@
+@model IEnumerable<SmartRide.Models.TripModel>
+@{
+    Layout = null;
+    int activeRideCount = ViewBag.ActiveRideCount != null ? (int)ViewBag.ActiveRideCount : 0;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SmartRide - Ride History</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--black:#000;--white:#fff;--g50:#f8f8f8;--g100:#eee;--g200:#e0e0e0;--g400:#9e9e9e;--g600:#616161}
+body{font-family:'Inter',sans-serif;background:var(--g50);color:var(--black);display:flex;height:100vh;overflow:hidden}
+.sidebar{width:220px;background:var(--white);border-right:1px solid var(--g100);display:flex;flex-direction:column;flex-shrink:0;height:100vh;transition:width .25s cubic-bezier(.4,0,.2,1);overflow:hidden;position:relative}
+.sidebar.collapsed{width:64px}
+.sb-logo{padding:14px 12px 12px;border-bottom:1px solid var(--g100);display:flex;align-items:center;gap:9px;min-height:58px;overflow:hidden}
+.sb-logo-mark{display:flex;align-items:center;justify-content:center;width:32px;height:32px;flex-shrink:0;border-radius:0;overflow:hidden;background:transparent}
+.sb-logo-mark img{width:32px;height:32px;object-fit:contain}
+.sb-logo-text{font-size:1.05rem;font-weight:700;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;transition:opacity .2s,max-width .2s;max-width:140px}
+.sidebar.collapsed .sb-logo-text{opacity:0;max-width:0}
+.sb-toggle{margin-left:auto;flex-shrink:0;width:26px;height:26px;border-radius:7px;border:1.5px solid var(--g200);background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--g600);transition:background .2s,border-color .2s;padding:0;font-size:.75rem}
+.sb-toggle:hover{background:var(--g50);border-color:#111;color:#111}
+.sidebar.collapsed .sb-toggle i{transform:rotate(180deg)}
+.sb-toggle i{transition:transform .25s}
+/* Unhide tab — visible only when collapsed */
+.sb-unhide{display:none;position:fixed;left:64px;top:50%;transform:translateY(-50%);z-index:100;background:#111;color:#fff;border:none;border-radius:0 8px 8px 0;padding:10px 5px;cursor:pointer;writing-mode:horizontal-tb;transition:background .2s}
+.sb-unhide:hover{background:#333}
+.sidebar.collapsed~.main .sb-unhide,
+body.sb-collapsed .sb-unhide{display:flex}
+.sb-nav{flex:1;padding:10px 8px;overflow:hidden}
+.sb-link{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;font-size:.88rem;font-weight:500;color:var(--g600);text-decoration:none;margin-bottom:2px;transition:.2s;white-space:nowrap;overflow:hidden}
+.sb-link i{font-size:1rem;width:18px;flex-shrink:0}
+.sb-link-label{overflow:hidden;transition:opacity .18s,max-width .18s;max-width:160px;opacity:1;white-space:nowrap}
+.sidebar.collapsed .sb-link-label{opacity:0;max-width:0}
+.sidebar.collapsed .sb-link{padding:11px 14px;justify-content:center;gap:0}
+.sidebar.collapsed .sb-badge,.sidebar.collapsed .sb-link span.sb-badge{display:none!important}
+.sb-link:hover,.sb-link.active{background:var(--g50);color:var(--black)}
+.sb-link.active{font-weight:600}
+.sb-link.sb-major{position:relative;font-weight:700;color:#111}
+.sb-link.sb-major::before{content:'';position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:2px;background:#111}
+.sb-badge{margin-left:auto;background:#111;color:#fff;border-radius:50px;padding:1px 8px;font-size:.7rem;font-weight:700;min-width:18px;text-align:center}
+.sb-badge.is-zero{background:var(--g200);color:var(--g600)}
+.sb-footer{padding:12px 8px;border-top:1px solid var(--g100);overflow:hidden}
+.sb-user{display:flex;align-items:center;gap:10px;margin-bottom:10px;overflow:hidden}
+.sb-av{width:36px;height:36px;border-radius:50%;background:var(--g100);display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0}
+.sb-uname,.sb-role{white-space:nowrap;overflow:hidden;transition:opacity .18s,max-width .18s;max-width:140px}
+.sb-uname{font-size:.85rem;font-weight:600}
+.sb-role{font-size:.75rem;color:var(--g400)}
+.sidebar.collapsed .sb-uname,.sidebar.collapsed .sb-role{opacity:0;max-width:0}
+.sidebar.collapsed .sb-footer .sb-user{justify-content:center}
+.btn-logout{display:block;width:100%;padding:9px;border-radius:10px;border:1px solid var(--g200);background:transparent;font-size:.82rem;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;text-decoration:none;text-align:center;color:var(--black);transition:.2s;white-space:nowrap;overflow:hidden}
+.btn-logout:hover{background:var(--black);color:var(--white);border-color:var(--black)}
+.sidebar.collapsed .btn-logout{font-size:0;width:36px;height:36px;margin:0 auto;display:flex;align-items:center;justify-content:center;border-radius:50%;padding:0}
+.sidebar.collapsed .btn-logout::after{content:'\F1C3';font-family:'bootstrap-icons';font-size:.95rem;color:var(--g600)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.topbar{padding:14px 28px;background:var(--white);border-bottom:1px solid var(--g100);display:flex;align-items:center;justify-content:space-between}
+.topbar h2{font-size:1.15rem;font-weight:700}
+.content{flex:1;overflow-y:auto;padding:24px 28px;display:flex;flex-direction:column;gap:20px}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.stat-card{background:var(--white);border-radius:14px;padding:20px;border:1px solid var(--g100)}
+.stat-icon{font-size:1.3rem;margin-bottom:10px;color:#111}
+.stat-icon i{font-size:1.35rem}
+.stat-lbl{font-size:.75rem;color:var(--g600);font-weight:500;text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px}
+.stat-val{font-size:1.6rem;font-weight:700}
+.tbl-card{background:var(--white);border-radius:14px;border:1px solid var(--g100);overflow:hidden}
+.tbl-hd{padding:16px 20px;border-bottom:1px solid var(--g100);font-weight:700;font-size:.9rem}
+table{width:100%;border-collapse:collapse}
+th{padding:10px 16px;font-size:.74rem;font-weight:600;color:var(--g600);text-align:left;background:var(--g50);border-bottom:1px solid var(--g100)}
+td{padding:12px 16px;font-size:.84rem;border-bottom:1px solid var(--g100);vertical-align:middle}
+tr:last-child td{border:none}
+.badge-sh{background:#e0f2fe;color:#0369a1;border-radius:50px;padding:3px 10px;font-size:.73rem;font-weight:600}
+.badge-pr{background:var(--g50);color:var(--g800);border-radius:50px;padding:3px 10px;font-size:.73rem;font-weight:600;border:1px solid var(--g200)}
+.st-c{background:#eefbef;color:#1a7d2e;border-radius:50px;padding:3px 10px;font-size:.73rem;font-weight:600}
+.st-p{background:#fff7ed;color:#c2410c;border-radius:50px;padding:3px 10px;font-size:.73rem;font-weight:600}
+.st-x{background:#fef2f2;color:#dc2626;border-radius:50px;padding:3px 10px;font-size:.73rem;font-weight:600}
+.empty-state{text-align:center;padding:48px;color:var(--g400);font-size:.88rem}
+.empty-state i{font-size:2rem;display:block;margin-bottom:10px;opacity:.35}
+</style>
+</head>
+<body>
+<div class="sidebar" id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-mark"><img src="/logo/android-chrome-192x192.png" alt="SmartRide"/></div>
+    <span class="sb-logo-text">SmartRide</span>
+    <button class="sb-toggle" onclick="_toggleSidebar()" title="Toggle sidebar" aria-label="Toggle sidebar"><i class="bi bi-chevron-left"></i></button>
+  </div>
+  <nav class="sb-nav">
+    <a class="sb-link" asp-controller="Driver" asp-action="Dashboard"><i class="bi bi-grid"></i><span class="sb-link-label"> Dashboard</span></a>
+    <a class="sb-link" href="/Driver/Dashboard#requests"><i class="bi bi-clock-history"></i><span class="sb-link-label"> Requests</span></a>
+    <a class="sb-link sb-major" href="/Driver/Dashboard#active"><i class="bi bi-car-front-fill"></i><span class="sb-link-label"> Active Rides</span> <span class="sb-badge @(activeRideCount==0?"is-zero":"")">@activeRideCount</span></a>
+    <a class="sb-link active" asp-controller="Driver" asp-action="RideHistory"><i class="bi bi-list-ul"></i><span class="sb-link-label"> History</span></a>
+    <a class="sb-link" asp-controller="Driver" asp-action="Earnings"><i class="bi bi-wallet2"></i><span class="sb-link-label"> Earnings</span></a>
+  </nav>
+  <div class="sb-footer">
+    <a href="/Driver/EditProfile" style="text-decoration:none;color:inherit">
+      <div class="sb-user" style="cursor:pointer;border-radius:10px;padding:6px 4px;transition:.2s" onmouseenter="this.style.background='var(--g50)'" onmouseleave="this.style.background='transparent'">
+        <div class="sb-av" style="overflow:hidden;flex-shrink:0">
+          @if(!string.IsNullOrEmpty(ViewBag.DriverProfilePic as string)){
+            <img src="/images/profiles/@(ViewBag.DriverProfilePic)" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"/>
+          } else {
+            <i class="bi bi-person-fill"></i>
+          }
+        </div>
+        <div><div class="sb-uname">@ViewBag.DriverName</div><div class="sb-role" style="font-size:.7rem;color:#9e9e9e">View profile →</div></div>
+      </div>
+    </a>
+    <a class="btn-logout" asp-controller="Account" asp-action="Logout">Log out</a>
+  </div>
+</div>
+<div class="main">
+  <button id="sbUnhideBtn" onclick="_toggleSidebar()" title="Show sidebar" aria-label="Show sidebar"
+    style="display:none;position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:200;background:#111;color:#fff;border:none;border-radius:0 8px 8px 0;padding:12px 6px;cursor:pointer;box-shadow:2px 0 8px rgba(0,0,0,.12)">
+    <i class="bi bi-chevron-right" style="font-size:.75rem"></i>
+  </button>
+  <div class="topbar"><h2>Ride History</h2></div>
+  <div class="content">
+    <div class="stat-row">
+      <div class="stat-card"><div class="stat-icon"><i class="bi bi-cash-stack"></i></div><div class="stat-lbl">Total Earned</div><div class="stat-val">₹@ViewBag.TotalEarned</div></div>
+      <div class="stat-card"><div class="stat-icon"><i class="bi bi-check-circle-fill"></i></div><div class="stat-lbl">Completed</div><div class="stat-val">@ViewBag.CompletedCount</div></div>
+      <div class="stat-card"><div class="stat-icon"><i class="bi bi-x-circle-fill"></i></div><div class="stat-lbl">Cancelled</div><div class="stat-val">@ViewBag.CancelledCount</div></div>
+    </div>
+    <div class="tbl-card">
+      <div class="tbl-hd">All Trips</div>
+      @if(Model != null && Model.Any()){
+        <table>
+          <thead><tr><th>ID</th><th>Route</th><th>Cab</th><th>Mode</th><th>Fare</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>
+            @foreach(var t in Model){
+              var st=(t.Status??"pending").ToLower();
+              <tr>
+                <td style="font-weight:600;color:var(--g600)">#@t.Trip_ID</td>
+                <td><div style="font-weight:600">@t.PickupLocation</div><div style="color:var(--g600);font-size:.8rem">→ @t.Destination</div></td>
+                <td>@t.CabType · @t.Seats seats</td>
+                <td><span class="@(t.RideMode=="Shared"?"badge-sh":"badge-pr")">@t.RideMode</span></td>
+                <td style="font-weight:700">₹@t.TotalFare</td>
+                <td><span class="@(st=="completed"?"st-c":st=="cancelled"?"st-x":"st-p")">@t.Status</span></td>
+                <td style="font-size:.78rem;color:var(--g400)">@t.BookingDate.ToString("dd MMM, HH:mm")</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } else {
+        <div class="empty-state"><i class="bi bi-clock-history"></i>No rides completed yet</div>
+      }
+    </div>
+  </div>
+</div>
+<script>
+(function(){try{if(localStorage.getItem('sbCollapsed')==='1'){document.getElementById('sidebar').classList.add('collapsed');var b=document.getElementById('sbUnhideBtn');if(b)b.style.display='flex';}}catch(e){}}());
+function _toggleSidebar(){var sb=document.getElementById('sidebar');var btn=document.getElementById('sbUnhideBtn');if(!sb)return;var c=sb.classList.toggle('collapsed');if(btn)btn.style.display=c?'flex':'none';try{localStorage.setItem('sbCollapsed',c?'1':'0');}catch(e){}}
+</script>
+</body>
+</html>

@@ -1,0 +1,337 @@
+﻿@model SmartRide.Models.UserModel
+@{
+    Layout = "_Layout"; 
+}
+
+<style>
+    .sidebar-container { 
+        margin-top: 0 !important; 
+        border-radius: 0 !important; 
+        height: 100vh !important;
+        border-right: 1px solid #eee !important;
+        box-shadow: none !important;
+        background-color: #ffffff !important;
+    }
+
+    .profile-card { 
+        background: white; 
+        padding: 35px; 
+        border-radius: 20px; 
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    }
+
+    .avatar-wrapper { width: 100px; height: 100px; margin: 0 auto 20px; position: relative; }
+    .user-avatar { width: 100%; height: 100%; background: #ffc107; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; color: white; overflow: hidden; border: 3px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    .upload-btn { position: absolute; bottom: 2px; right: 2px; background: #333; color: white; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid #fff; }
+    
+    .form-label { font-size: 11px; font-weight: 700; color: #aaa; text-transform: uppercase; margin-bottom: 2px; }
+    .form-control { border: none; border-bottom: 1px solid #eee; border-radius: 0; padding: 8px 0; font-size: 15px; margin-bottom: 15px; background: transparent !important; }
+    .form-control:focus { box-shadow: none; border-bottom: 1px solid #ffc107; background: transparent; }
+    
+    .btn-update { background: #ffc107; color: #000; border-radius: 30px; padding: 12px; font-weight: bold; width: 100%; border: none; margin-top: 10px; transition: 0.3s; }
+    .btn-update:hover { background: #e5ad06; transform: translateY(-1px); }
+
+    /* Testing Location panel */
+    .tl-panel {
+        background: #fff;
+        border: 1.5px solid #e0e0e0;
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        height: fit-content;
+    }
+    .tl-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 6px;
+    }
+    .tl-header i { font-size: 1.1rem; color: #f59e0b; }
+    .tl-header strong { font-size: .95rem; font-weight: 700; }
+    .tl-desc { font-size: .82rem; color: #888; margin-bottom: 20px; line-height: 1.5; }
+    .tl-label { font-size: 11px; font-weight: 700; color: #aaa; text-transform: uppercase; margin-bottom: 6px; display: block; }
+    .tl-input {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1.5px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: .88rem;
+        font-family: inherit;
+        outline: none;
+        transition: border-color .2s;
+    }
+    .tl-input:focus { border-color: #ffc107; }
+    .tl-sugg {
+        position: absolute; top: 100%; left: 0; right: 0;
+        background: #fff; border: 1.5px solid #e0e0e0;
+        border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.12);
+        z-index: 9999; max-height: 200px; overflow-y: auto;
+        margin-top: 4px;
+    }
+    .tl-sugg-item {
+        padding: 10px 14px; cursor: pointer; font-size: .85rem;
+        display: flex; align-items: center; gap: 8px;
+        border-bottom: 1px solid #f0f0f0; color: #333;
+        transition: background .15s;
+    }
+    .tl-sugg-item:last-child { border: none; }
+    .tl-sugg-item:hover { background: #f8f8f8; }
+    .tl-saved {
+        display: none; align-items: center; justify-content: space-between; gap: 10px;
+        background: #f8f8f8; border-radius: 10px;
+        padding: 10px 14px; margin-top: 12px; font-size: .85rem;
+    }
+    .tl-clear-btn {
+        padding: 5px 12px; border-radius: 8px;
+        border: 1.5px solid #ddd; background: #fff;
+        font-size: .78rem; cursor: pointer; font-family: inherit;
+        transition: border-color .2s, color .2s;
+        white-space: nowrap;
+    }
+    .tl-clear-btn:hover { border-color: #dc2626; color: #dc2626; }
+    .tl-save-btn {
+        margin-top: 14px; width: 100%; padding: 11px;
+        border-radius: 10px; background: #000; color: #fff;
+        font-size: .88rem; font-weight: 600; border: none;
+        cursor: pointer; font-family: inherit; transition: background .2s;
+    }
+    .tl-save-btn:hover { background: #333; }
+</style>
+
+<div style="padding: 8px 0;">
+    @if(TempData["Success"] != null){
+        <div class="alert alert-success py-2 small mb-4">@TempData["Success"]</div>
+    }
+
+    <div class="row g-4 align-items-start">
+
+        {{!-- Left column: profile form --}}
+        <div class="col-12 col-xl-6">
+            <div class="profile-card">
+                <form asp-action="UpdateProfile" method="post" enctype="multipart/form-data" class="text-start">
+                    <div class="avatar-wrapper mx-auto">
+                        <div class="user-avatar">
+                            @if (Model != null && !string.IsNullOrEmpty(Model.ProfilePicture)) {
+                                <img src="~/images/profiles/@Model.ProfilePicture" style="width:100%; height:100%; object-fit:cover;" />
+                            } else {
+                                <i class="bi bi-person-fill text-white"></i>
+                            }
+                        </div>
+                        <label for="ProfileImage" class="upload-btn">
+                            <span style="font-size: 12px;"><i class="bi bi-camera-fill"></i></span>
+                            <input type="file" name="ProfileImage" id="ProfileImage" hidden>
+                        </label>
+                    </div>
+                    
+                    <h5 class="fw-bold text-center mb-4">Passenger Account</h5>
+                    <input type="hidden" asp-for="User_ID" />
+
+                    <label class="form-label">Full Name</label>
+                    <input asp-for="Name" class="form-control" placeholder="Your name">
+
+                    <label class="form-label">Email Address</label>
+                    <input asp-for="Email" class="form-control" readonly style="color: #ccc;">
+
+                    <label class="form-label">Phone Number</label>
+                    <input asp-for="Phone" class="form-control">
+
+                    <label class="form-label">Address</label>
+                    <input asp-for="Address" class="form-control" placeholder="Your address">
+
+                    <div class="row">
+                        <div class="col-6">
+                            <label class="form-label">City</label>
+                            <input asp-for="City" class="form-control" placeholder="City">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">State</label>
+                            <input asp-for="State" class="form-control" placeholder="State">
+                        </div>
+                    </div>
+
+                    <label class="form-label">Postal Code</label>
+                    <input asp-for="PostalCode" class="form-control" placeholder="Postal Code">
+
+                    <label class="form-label">Date of Birth</label>
+                    <input asp-for="DateOfBirth" type="date" class="form-control">
+
+                    <label class="form-label">Gender</label>
+                    <select asp-for="Gender" class="form-control">
+                        <option value="">Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                        <option value="Prefer not to say">Prefer not to say</option>
+                    </select>
+
+                    <label class="form-label">Emergency Contact Name</label>
+                    <input asp-for="EmergencyContact" class="form-control" placeholder="Emergency contact name">
+                    <span asp-validation-for="EmergencyContact" class="text-danger small"></span>
+
+                    <label class="form-label">Emergency Contact Phone</label>
+                    <input asp-for="EmergencyPhone" class="form-control" placeholder="Emergency contact phone">
+                    <span asp-validation-for="EmergencyPhone" class="text-danger small"></span>
+
+                    @if (TempData["SosWarning"] != null) {
+                        <div class="alert alert-warning alert-dismissible fade show mt-2" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["SosWarning"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <label class="form-label">New Password (Leave blank to keep current)</label>
+                    <input type="password" name="NewPassword" class="form-control" placeholder="••••••••">
+
+                    <button type="submit" class="btn-update">Update Profile</button>
+                </form>
+            </div>
+        </div>
+
+        {{!-- Right column: Testing Location --}}
+        <div class="col-12 col-xl-6">
+            <div class="tl-panel">
+                <div class="tl-header">
+                    <i class="bi bi-geo-alt-fill"></i>
+                    <strong>Testing Location</strong>
+                </div>
+                <p class="tl-desc">
+                    <i class="bi bi-info-circle me-1"></i>
+                    This location is only for testing. It overrides your GPS only during development.
+                </p>
+
+                <label class="tl-label">Search for a location</label>
+                <div style="position:relative">
+                    <input type="text" id="tlInput" class="tl-input" placeholder="Start typing an address…" autocomplete="off" />
+                    <div id="tlSuggestions" class="tl-sugg" style="display:none"></div>
+                </div>
+
+                <div id="tlSavedInfo" class="tl-saved">
+                    <span style="display:flex;align-items:center;gap:8px;min-width:0">
+                        <i class="bi bi-geo-alt-fill" style="color:#f59e0b;flex-shrink:0"></i>
+                        <strong id="tlSavedName" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></strong>
+                    </span>
+                    <button type="button" id="tlClearBtn" class="tl-clear-btn">
+                        <i class="bi bi-x me-1"></i>Clear
+                    </button>
+                </div>
+
+                <button type="button" id="tlSaveBtn" class="tl-save-btn">
+                    <i class="bi bi-floppy me-2"></i>Save Testing Location
+                </button>
+                <div id="tlStatus" style="display:none;margin-top:10px;font-size:.82rem;border-radius:8px;padding:8px 12px"></div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+<script src="~/js/testing-location.js"></script>
+<script>
+(function () {
+    var input     = document.getElementById('tlInput');
+    var suggBox   = document.getElementById('tlSuggestions');
+    var saveBtn   = document.getElementById('tlSaveBtn');
+    var clearBtn  = document.getElementById('tlClearBtn');
+    var statusDiv = document.getElementById('tlStatus');
+    var savedDiv  = document.getElementById('tlSavedInfo');
+    var savedName = document.getElementById('tlSavedName');
+    var _selected = null;
+    var _timer    = null;
+
+    // ── Nominatim autocomplete ────────────────────────────────────────────
+    input.addEventListener('input', function () {
+        var q = input.value.trim();
+        clearTimeout(_timer);
+        if (q.length < 2) { suggBox.style.display = 'none'; return; }
+        _timer = setTimeout(function () {
+            fetch('https://nominatim.openstreetmap.org/search?format=json&q=' +
+                  encodeURIComponent(q) + '&limit=6&addressdetails=1',
+                  { headers: { 'Accept-Language': 'en' } })
+            .then(function (r) { return r.json(); })
+            .then(function (items) {
+                suggBox.innerHTML = '';
+                if (!items || !items.length) { suggBox.style.display = 'none'; return; }
+                items.forEach(function (item) {
+                    var addr  = item.address || {};
+                    var name  = addr.road || addr.suburb || addr.neighbourhood || item.display_name.split(',')[0];
+                    var city  = addr.city || addr.town || addr.village || addr.county || '';
+                    var state = addr.state || '';
+                    var label = name + (city ? ', ' + city : '') + (state ? ' · ' + state : '');
+                    var div   = document.createElement('div');
+                    div.className = 'tl-sugg-item';
+                    div.innerHTML = '<i class="bi bi-geo-alt" style="color:#9e9e9e;flex-shrink:0"></i><span>' + _esc(label) + '</span>';
+                    div.addEventListener('mousedown', function (e) {
+                        e.preventDefault();
+                        _selected = { placeName: label, lat: parseFloat(item.lat), lng: parseFloat(item.lon) };
+                        input.value = label;
+                        suggBox.style.display = 'none';   // ← close list on selection
+                    });
+                    suggBox.appendChild(div);
+                });
+                suggBox.style.display = 'block';
+            })
+            .catch(function () { suggBox.style.display = 'none'; });
+        }, 280);
+    });
+
+    input.addEventListener('blur', function () {
+        setTimeout(function () { suggBox.style.display = 'none'; }, 200);
+    });
+
+    document.addEventListener('click', function (e) {
+        if (!input.contains(e.target) && !suggBox.contains(e.target))
+            suggBox.style.display = 'none';
+    });
+
+    // ── Load saved location ───────────────────────────────────────────────
+    fetch('/api/testinglocation', { credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+            if (d.active) { savedName.textContent = d.placeName; savedDiv.style.display = 'flex'; }
+        }).catch(function () {});
+
+    // ── Save ──────────────────────────────────────────────────────────────
+    saveBtn.addEventListener('click', function () {
+        if (!_selected) { showStatus('Pick a location from the list first.', 'warn'); return; }
+        fetch('/api/testinglocation', {
+            method: 'POST', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ placeName: _selected.placeName, latitude: _selected.lat, longitude: _selected.lng })
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+            if (d.success) {
+                savedName.textContent = _selected.placeName;
+                savedDiv.style.display = 'flex';
+                showStatus('Testing location saved.', 'ok');
+            } else { showStatus(d.message || 'Save failed.', 'err'); }
+        }).catch(function () { showStatus('Network error.', 'err'); });
+    });
+
+    // ── Clear ─────────────────────────────────────────────────────────────
+    clearBtn.addEventListener('click', function () {
+        fetch('/api/testinglocation', { method: 'DELETE', credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+            if (d.success) {
+                savedDiv.style.display = 'none';
+                input.value = ''; _selected = null;
+                showStatus('Testing location cleared.', 'ok');
+            }
+        }).catch(function () { showStatus('Network error.', 'err'); });
+    });
+
+    function showStatus(msg, type) {
+        statusDiv.style.cssText = type === 'ok'
+            ? 'display:block;margin-top:10px;font-size:.82rem;border-radius:8px;padding:8px 12px;background:#eefbef;color:#1a7d2e;border:1px solid #c6f0ce'
+            : type === 'warn'
+            ? 'display:block;margin-top:10px;font-size:.82rem;border-radius:8px;padding:8px 12px;background:#fff8e1;color:#92400e;border:1px solid #fde68a'
+            : 'display:block;margin-top:10px;font-size:.82rem;border-radius:8px;padding:8px 12px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca';
+        statusDiv.textContent = msg;
+        setTimeout(function () { statusDiv.style.display = 'none'; }, 5000);
+    }
+    function _esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+}());
+</script>
+}

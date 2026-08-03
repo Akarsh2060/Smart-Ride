@@ -1,0 +1,371 @@
+@model IEnumerable<SmartRide.Models.SosEvent>
+@{
+    Layout = null;
+    ViewData["Title"] = "SOS Alerts";
+    var trips   = ViewBag.Trips   as Dictionary<int, SmartRide.Models.TripModel> ?? new Dictionary<int, SmartRide.Models.TripModel>();
+    var users   = ViewBag.Users   as Dictionary<int, SmartRide.Models.UserModel> ?? new Dictionary<int, SmartRide.Models.UserModel>();
+    var drivers = ViewBag.Drivers as Dictionary<int, SmartRide.Models.DriverViewModel> ?? new Dictionary<int, SmartRide.Models.DriverViewModel>();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SmartRide - SOS Alerts</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"/>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--black:#000;--white:#fff;--g50:#f8f8f8;--g100:#eee;--g200:#e0e0e0;--g400:#9e9e9e;--g600:#616161;--g800:#212121}
+body{font-family:'Inter',sans-serif;background:var(--g50);color:var(--black);display:flex;height:100vh;overflow:hidden}
+.sidebar{width:220px;background:var(--white);border-right:1px solid var(--g100);display:flex;flex-direction:column;flex-shrink:0;height:100vh}
+.sb-logo{padding:22px 20px 18px;border-bottom:1px solid var(--g100);font-size:1.15rem;font-weight:700;letter-spacing:-.5px}
+.sb-nav{flex:1;padding:12px;overflow-y:auto}
+.sb-link{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;font-size:.88rem;font-weight:500;color:var(--g600);text-decoration:none;cursor:pointer;transition:background .18s,color .18s;margin-bottom:2px;border:1.5px solid transparent}
+.sb-link i{font-size:1rem;width:18px}
+.sb-link:hover{background:var(--g50);color:var(--black)}
+.sb-link.active{background:var(--g50);color:var(--black);font-weight:600;border-color:var(--g200)}
+.sb-footer{padding:16px 12px;border-top:1px solid var(--g100)}
+.btn-logout{width:100%;padding:9px;border-radius:10px;border:1px solid var(--g200);background:transparent;font-size:.82rem;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;text-decoration:none;display:block;text-align:center;color:var(--black)}
+.btn-logout:hover{background:var(--black);color:var(--white);border-color:var(--black)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{padding:16px 28px;background:var(--white);border-bottom:1px solid var(--g100);display:flex;align-items:center;justify-content:space-between}
+.topbar h2{font-size:1.15rem;font-weight:700}
+.content{flex:1;overflow-y:auto;padding:24px 28px}
+.tbl-card{background:var(--white);border-radius:14px;border:1px solid var(--g100);overflow:hidden}
+.tbl-hd{padding:16px 20px;border-bottom:1px solid var(--g100);font-weight:700;font-size:.9rem;display:flex;align-items:center;justify-content:space-between}
+table{width:100%;border-collapse:collapse}
+th{padding:10px 16px;font-size:.74rem;font-weight:600;color:var(--g600);text-align:left;background:var(--g50);border-bottom:1px solid var(--g100)}
+td{padding:13px 16px;font-size:.84rem;border-bottom:1px solid var(--g100);vertical-align:middle}
+tr:last-child td{border:none}
+tr:hover td{background:#fafafa}
+.badge-danger{background:#fef2f2;color:#dc2626;border-radius:50px;padding:3px 10px;font-size:.72rem;font-weight:600}
+.badge-success{background:#eefbef;color:#1a7d2e;border-radius:50px;padding:3px 10px;font-size:.72rem;font-weight:600}
+.badge-warn{background:#fff7ed;color:#c2410c;border-radius:50px;padding:3px 10px;font-size:.72rem;font-weight:600}
+.empty-state{text-align:center;padding:48px;color:var(--g400);font-size:.88rem}
+.empty-state i{font-size:2rem;display:block;margin-bottom:10px;opacity:.35}
+.nav-badge{margin-left:auto;background:#dc2626;color:#fff;border-radius:50px;padding:1px 8px;font-size:.7rem;font-weight:700}
+.btn-ack{padding:6px 12px;border-radius:8px;background:#1a7d2e;color:#fff;border:none;font-size:.75rem;font-weight:600;cursor:pointer;font-family:inherit}
+.btn-ack:hover{background:#15803d}
+#sosDetailMap{width:100%;height:220px;border-radius:12px;border:1px solid #e5e5e5;overflow:hidden}
+.lic-img{max-width:100%;max-height:200px;border-radius:10px;border:1px solid #e5e5e5;object-fit:contain;background:#f8f8f8}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@@media(max-width:600px){.detail-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sb-logo">SmartRide</div>
+  <nav class="sb-nav">
+    <a class="sb-link" asp-controller="Admin" asp-action="Dashboard"><i class="bi bi-grid"></i> Dashboard</a>
+    <a class="sb-link" asp-controller="Admin" asp-action="Drivers"><i class="bi bi-person-badge"></i> Drivers</a>
+    <a class="sb-link" asp-controller="Admin" asp-action="Passengers"><i class="bi bi-people"></i> Passengers</a>
+    <a class="sb-link" asp-controller="Admin" asp-action="RideLogs"><i class="bi bi-list-ul"></i> Ride Logs</a>
+    <a class="sb-link" asp-controller="Admin" asp-action="CabTypes"><i class="bi bi-taxi-front"></i> Cab Types</a>
+    <a class="sb-link active" asp-controller="Admin" asp-action="SosDashboard"><i class="bi bi-exclamation-triangle"></i> SOS Alerts <span id="sos-nav-badge" class="nav-badge" style="@((ViewBag.ActiveSosCount as int? ?? 0) > 0 ? "" : "display:none")">@(ViewBag.ActiveSosCount ?? 0)</span></a>
+    <a class="sb-link" asp-controller="Admin" asp-action="Ratings"><i class="bi bi-star"></i> Ratings</a>
+  </nav>
+  <div class="sb-footer">
+    <a class="btn-logout" asp-controller="Account" asp-action="Logout">Log out</a>
+  </div>
+</div>
+<div class="main">
+  <div class="topbar">
+    <div>
+      <h2>SOS Events</h2>
+      <div style="font-size:.8rem;color:var(--g400);margin-top:2px">Real-time emergency alerts</div>
+    </div>
+    <div style="font-size:.82rem;font-weight:600;color:#dc2626">@ViewBag.ActiveSosCount Active</div>
+  </div>
+  <div class="content">
+    @if(TempData["SuccessMessage"]!=null){
+      <div style="background:#eefbef;color:#1a7d2e;padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:.85rem;font-weight:600">@TempData["SuccessMessage"]</div>
+    }
+    @if(TempData["ErrorMessage"]!=null){
+      <div style="background:#fef2f2;color:#dc2626;padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:.85rem;font-weight:600">@TempData["ErrorMessage"]</div>
+    }
+    <div class="tbl-card">
+      <div class="tbl-hd"><span>SOS Events</span></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Trip ID</th>
+            <th>Passenger</th>
+            <th>Driver</th>
+            <th>Trigger</th>
+            <th>Activated At</th>
+            <th>Status</th>
+            <th style="text-align:right;padding-right:20px">Action</th>
+          </tr>
+        </thead>
+        <tbody id="sos-tbody">
+          @if (Model != null && Model.Any()) {
+            @foreach (var ev in Model) {
+              var tripExists = trips.TryGetValue(ev.Trip_ID, out var trip);
+              var passengerName = "—";
+              var driverName = "—";
+              if (tripExists && trip != null) {
+                if (users.TryGetValue(trip.User_ID, out var u)) passengerName = u.Name ?? "—";
+                if (trip.Driver_ID.HasValue && drivers.TryGetValue(trip.Driver_ID.Value, out var d)) driverName = d.Name ?? "—";
+              }
+              var isActive = ev.ResolutionStatus == "Active";
+              <tr id="sos-row-@ev.SosEvent_ID" style="cursor:pointer" onclick="showSosDetail(@ev.SosEvent_ID)">
+                <td style="font-weight:600">#@ev.Trip_ID</td>
+                <td>@passengerName</td>
+                <td>@driverName</td>
+                <td><span class="badge-warn">@ev.TriggerType</span></td>
+                <td style="color:var(--g600);font-size:.8rem">@ev.ActivationTimestamp.ToString("dd MMM yyyy, HH:mm") UTC</td>
+                <td>
+                  @if (isActive) { <span class="badge-danger">Active</span> }
+                  else { <span class="badge-success">Acknowledged</span> }
+                </td>
+                <td style="text-align:right;padding-right:20px" onclick="event.stopPropagation()">
+                  @if (isActive) {
+                    <form method="post" action="/Admin/AcknowledgeSos/@ev.SosEvent_ID" style="display:inline" onsubmit="return confirm('Acknowledge this SOS?')">
+                      <button type="submit" class="btn-ack"><i class="bi bi-check2-circle"></i> Acknowledge</button>
+                    </form>
+                  } else {
+                    <span style="font-size:.8rem;color:var(--g400)"><i class="bi bi-check-all"></i> Done</span>
+                  }
+                </td>
+              </tr>
+            }
+          } else {
+            <tr id="empty-row">
+              <td colspan="7" class="empty-state">
+                <i class="bi bi-shield-check"></i>No SOS events recorded
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- SOS detail modal -->
+<div id="sosDetailModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:20px;width:640px;max-width:100%;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)">
+    <div style="padding:20px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f0f0f0">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:36px;height:36px;border-radius:50%;background:#fef2f2;display:flex;align-items:center;justify-content:center;font-size:1.2rem">🚨</div>
+        <div>
+          <div style="font-size:1rem;font-weight:700">SOS Event Details</div>
+          <div id="sosDTrigger" style="font-size:.78rem;color:#92400e;font-weight:600"></div>
+        </div>
+      </div>
+      <button onclick="closeSosDetail()" style="border:none;background:none;font-size:1.4rem;cursor:pointer;color:#9e9e9e;line-height:1">×</button>
+    </div>
+    <div style="padding:20px 24px;display:grid;gap:14px">
+      <div class="detail-grid">
+        <div style="background:#f8f9fa;border-radius:12px;padding:14px">
+          <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af;margin-bottom:10px">Passenger</div>
+          <div id="sosDPassenger" style="font-size:.85rem;color:#111;line-height:1.7"></div>
+        </div>
+        <div style="background:#f8f9fa;border-radius:12px;padding:14px">
+          <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af;margin-bottom:10px">Driver</div>
+          <div id="sosDDriver" style="font-size:.85rem;color:#111;line-height:1.7"></div>
+        </div>
+      </div>
+      <div style="background:#f8f9fa;border-radius:12px;padding:14px">
+        <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af;margin-bottom:10px">Vehicle</div>
+        <div id="sosDVehicle" style="font-size:.85rem;color:#374151;line-height:1.7"></div>
+      </div>
+      <div style="background:#f8f9fa;border-radius:12px;padding:14px">
+        <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af;margin-bottom:10px">Trip</div>
+        <div id="sosDTrip" style="font-size:.85rem;color:#374151;line-height:1.7"></div>
+      </div>
+      <div style="background:#fff8e1;border-radius:12px;padding:14px;border:1px solid #fde68a">
+        <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#92400e;margin-bottom:10px">SOS Location</div>
+        <div id="sosDLocation" style="font-size:.85rem;color:#374151;margin-bottom:10px"></div>
+        <div id="sosDetailMap"></div>
+        <a id="sosDMapLink" href="#" target="_blank" style="display:inline-flex;align-items:center;gap:5px;margin-top:10px;font-size:.78rem;font-weight:600;color:#0369a1;text-decoration:none"><i class="bi bi-box-arrow-up-right"></i> Open in Google Maps</a>
+      </div>
+      <div style="background:#f8f9fa;border-radius:12px;padding:14px">
+        <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af;margin-bottom:10px">Driver License</div>
+        <div id="sosDLicense"></div>
+      </div>
+      <div style="font-size:.78rem;color:#9ca3af">Activated: <span id="sosDActivatedAt" style="color:#374151;font-weight:600"></span></div>
+      <div id="sosDActionArea"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+var _sosMap = null;
+var _sosMarker = null;
+var _sosEvents = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+  (Model ?? Enumerable.Empty<SmartRide.Models.SosEvent>()).Select(ev => {
+    trips.TryGetValue(ev.Trip_ID, out var t);
+    SmartRide.Models.UserModel? u = null;
+    SmartRide.Models.DriverViewModel? d = null;
+    if (t != null) {
+      users.TryGetValue(t.User_ID, out u);
+      if (t.Driver_ID.HasValue) drivers.TryGetValue(t.Driver_ID.Value, out d);
+    }
+    return new {
+      id = ev.SosEvent_ID,
+      tripId = ev.Trip_ID,
+      trigger = ev.TriggerType,
+      activatedAt = ev.ActivationTimestamp.ToString("dd MMM yyyy, HH:mm 'UTC'"),
+      status = ev.ResolutionStatus,
+      driverLat = ev.DriverLatitude,
+      driverLng = ev.DriverLongitude,
+      passengerName = u?.Name ?? "—",
+      passengerEmail = u?.Email ?? "—",
+      passengerPhone = u?.Phone ?? "—",
+      driverName = d?.Name ?? "—",
+      driverEmail = d?.Email ?? "—",
+      driverPhone = d?.Phone ?? "—",
+      licenseNo = d?.LicenseNo ?? "—",
+      licenseFile = d?.LicenseFileName ?? "",
+      profilePic = d?.ProfilePicture ?? "",
+      vehicleNo = d?.VehicleNo ?? "—",
+      carModel = d?.CarModel ?? d?.VehicleModel ?? "—",
+      vehicleColor = d?.VehicleColor ?? "—",
+      pickupLocation = t?.PickupLocation ?? "—",
+      destination = t?.Destination ?? "—",
+      distance = t?.Distance ?? "—",
+      totalFare = t?.TotalFare ?? "—",
+      rideMode = t?.RideMode ?? "—",
+      cabType = t?.CabType ?? "—"
+    };
+  })
+));
+
+function esc(s){
+  return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function showSosDetail(id) {
+  var ev = _sosEvents.find(function(e){ return e.id === id; });
+  if(!ev) return;
+  document.getElementById('sosDTrigger').textContent = ev.trigger + ' — ' + ev.status;
+  document.getElementById('sosDPassenger').innerHTML =
+    '<b>'+esc(ev.passengerName)+'</b><br>Email: '+esc(ev.passengerEmail)+'<br>Phone: '+esc(ev.passengerPhone);
+  document.getElementById('sosDDriver').innerHTML =
+    '<b>'+esc(ev.driverName)+'</b><br>Email: '+esc(ev.driverEmail)+'<br>Phone: '+esc(ev.driverPhone)+'<br>License No: '+esc(ev.licenseNo);
+  document.getElementById('sosDVehicle').innerHTML =
+    '<b>Model:</b> '+esc(ev.carModel)+'<br><b>Number:</b> '+esc(ev.vehicleNo)+'<br><b>Color:</b> '+esc(ev.vehicleColor)+'<br><b>Cab type:</b> '+esc(ev.cabType);
+  document.getElementById('sosDTrip').innerHTML =
+    '<b>Trip #</b>'+ev.tripId+'<br><b>From:</b> '+esc(ev.pickupLocation)+'<br><b>To:</b> '+esc(ev.destination)+
+    '<br><b>Distance:</b> '+esc(ev.distance)+' km &nbsp; <b>Fare:</b> ₹'+esc(ev.totalFare)+
+    '<br><b>Mode:</b> '+esc(ev.rideMode);
+  var hasCoords = ev.driverLat && ev.driverLat !== 0;
+  document.getElementById('sosDLocation').textContent = hasCoords
+    ? 'Lat: ' + Number(ev.driverLat).toFixed(6) + ', Lng: ' + Number(ev.driverLng).toFixed(6)
+    : 'Coordinates not available';
+  var mapLink = document.getElementById('sosDMapLink');
+  if(hasCoords){
+    mapLink.href = 'https://www.google.com/maps?q=' + ev.driverLat + ',' + ev.driverLng;
+    mapLink.style.display = '';
+  } else {
+    mapLink.style.display = 'none';
+  }
+  var lic = document.getElementById('sosDLicense');
+  if(ev.licenseFile){
+    var ext = (ev.licenseFile.split('.').pop()||'').toLowerCase();
+    if(ext==='pdf'){
+      lic.innerHTML = '<a href="/Uploads/'+esc(ev.licenseFile)+'" target="_blank" style="font-weight:600;color:#0369a1"><i class="bi bi-file-earmark-pdf"></i> View license PDF</a>';
+    } else {
+      lic.innerHTML = '<img class="lic-img" src="/Uploads/'+esc(ev.licenseFile)+'" alt="Driver license"/>';
+    }
+  } else {
+    lic.innerHTML = '<span style="color:#9ca3af;font-size:.85rem">No license file uploaded</span>';
+  }
+  document.getElementById('sosDActivatedAt').textContent = ev.activatedAt;
+  var area = document.getElementById('sosDActionArea');
+  if(ev.status === 'Active'){
+    area.innerHTML = '<form method="post" action="/Admin/AcknowledgeSos/' + id + '" onsubmit="return confirm(\'Acknowledge this SOS?\')">'
+      + '<button type="submit" style="width:100%;padding:13px;border-radius:12px;background:#1a7d2e;color:#fff;border:none;font-size:.9rem;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px">'
+      + '<i class="bi bi-check2-circle"></i> Acknowledge SOS</button></form>';
+  } else {
+    area.innerHTML = '<div style="text-align:center;padding:10px;background:#eefbef;border-radius:10px;color:#1a7d2e;font-size:.85rem;font-weight:600"><i class="bi bi-check-all me-1"></i>Already Acknowledged</div>';
+  }
+  document.getElementById('sosDetailModal').style.display = 'flex';
+  setTimeout(function(){ _renderSosMap(hasCoords ? ev.driverLat : null, hasCoords ? ev.driverLng : null); }, 80);
+}
+
+function _renderSosMap(lat, lng){
+  var el = document.getElementById('sosDetailMap');
+  if(!el) return;
+  if(_sosMarker){ try{ _sosMarker.remove(); }catch(e){} _sosMarker=null; }
+  var hasPoint = lat != null && lng != null && isFinite(+lat) && isFinite(+lng);
+  var center = hasPoint ? [+lng, +lat] : [76.9, 8.5];
+  var zoom = hasPoint ? 15 : 6;
+  if(!_sosMap){
+    _sosMap = new maplibregl.Map({
+      container: 'sosDetailMap',
+      style: 'https://tiles.openfreemap.org/styles/positron',
+      center: center,
+      zoom: zoom
+    });
+    _sosMap.addControl(new maplibregl.NavigationControl({showCompass:false}), 'bottom-right');
+    _sosMap.on('load', function(){
+      try{ _sosMap.resize(); }catch(e){}
+      if(hasPoint){ try{ _sosMap.easeTo({center:center, zoom:15, duration:0}); }catch(e){} }
+    });
+  } else if(hasPoint){
+    try{ _sosMap.jumpTo({center:center, zoom:15}); }catch(e){
+      try{ _sosMap.setCenter(center); _sosMap.setZoom(15); }catch(e2){}
+    }
+  }
+  if(hasPoint){
+    var pin = document.createElement('div');
+    pin.style.cssText='width:16px;height:16px;border-radius:50%;background:#dc2626;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)';
+    _sosMarker = new maplibregl.Marker({element:pin}).setLngLat(center).addTo(_sosMap);
+  }
+  // Modal open → container size changes; resize then re-center so tiles paint correctly
+  setTimeout(function(){
+    try{ _sosMap.resize(); }catch(e){}
+    if(hasPoint){
+      try{ _sosMap.jumpTo({center:center, zoom:15}); }catch(e){}
+    }
+  }, 120);
+  setTimeout(function(){ try{ _sosMap.resize(); }catch(e){} }, 350);
+}
+
+function closeSosDetail(){
+  document.getElementById('sosDetailModal').style.display = 'none';
+}
+
+document.getElementById('sosDetailModal').addEventListener('click', function(e){
+  if(e.target === this) closeSosDetail();
+});
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+<script>
+(function () {
+    var connection = new signalR.HubConnectionBuilder()
+        .withUrl('/tripHub')
+        .withAutomaticReconnect()
+        .build();
+
+    connection.start()
+        .then(function(){ connection.invoke('JoinAdminGroup').catch(function(){}); })
+        .catch(function(err){ console.error('SignalR error:', err); });
+
+    connection.on('SosAlert', function () {
+        var badge = document.getElementById('sos-nav-badge');
+        if (badge) {
+            var cur = parseInt(badge.textContent, 10) || 0;
+            badge.textContent = cur + 1;
+            badge.style.display = '';
+        }
+        // Reload to pick up full detail payload
+        setTimeout(function(){ location.reload(); }, 800);
+    });
+
+    connection.on('SosBadgeUpdate', function (data) {
+        var badge = document.getElementById('sos-nav-badge');
+        if (badge && data && typeof data.count !== 'undefined') {
+            badge.textContent = data.count;
+            badge.style.display = data.count > 0 ? '' : 'none';
+        }
+    });
+})();
+</script>
+</body>
+</html>

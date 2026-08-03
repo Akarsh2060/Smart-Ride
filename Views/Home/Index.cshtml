@@ -1,0 +1,765 @@
+@{
+    Layout = null;
+    ViewData["Title"] = "SmartRide - Move the Way You Want";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<link rel="icon" href="/logo/favicon.ico" sizes="any"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/logo/favicon-32x32.png"/>
+<link rel="icon" type="image/png" sizes="16x16" href="/logo/favicon-16x16.png"/>
+<link rel="apple-touch-icon" href="/logo/apple-touch-icon.png"/>
+<title>SmartRide - Move the Way You Want</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+:root{--black:#000;--white:#fff;--g50:#f8f8f8;--g100:#eee;--g200:#e0e0e0;--g400:#9e9e9e;--g600:#616161;--g800:#212121}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--white);color:var(--black)}
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:64px;background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--g100)}
+.nav-logo{font-size:1.4rem;font-weight:700;color:var(--black);text-decoration:none;letter-spacing:-.5px}
+.nav-links{display:flex;gap:8px;align-items:center}
+.nav-link{padding:9px 16px;border-radius:8px;font-size:.88rem;font-weight:500;color:var(--g800);text-decoration:none;transition:.2s}
+.nav-link:hover{background:var(--g100)}
+.nav-link-active{font-weight:700;color:var(--black)}
+.nav-divider{width:1px;height:20px;background:var(--g200);margin:0 4px}
+.nav-btn-signup{padding:9px 20px;border-radius:50px;font-size:.88rem;font-weight:600;color:var(--white);background:var(--black);text-decoration:none;transition:.2s}
+.nav-btn-signup:hover{background:var(--g800)}
+.hero{display:grid;grid-template-columns:420px 1fr;height:100dvh;padding-top:64px;overflow:hidden}
+.hero-panel{padding:44px 36px;background:var(--white);display:flex;flex-direction:column;justify-content:center;border-right:1px solid var(--g100);position:relative;z-index:10;overflow:hidden;min-height:0}
+.hero-panel h1{font-size:2.3rem;font-weight:700;line-height:1.15;letter-spacing:-1px;margin-bottom:28px}
+.tab-row{display:flex;gap:8px;margin-bottom:20px}
+.tab-pill{padding:8px 18px;border-radius:50px;font-size:.83rem;font-weight:600;border:1.5px solid var(--black);background:var(--black);color:var(--white)}
+.tab-pill.outline{background:transparent;color:var(--black)}
+.location-box{background:var(--g50);border-radius:16px;padding:4px;margin-bottom:14px;border:1.5px solid var(--g200);transition:border-color .2s}
+.location-box:focus-within{border-color:var(--black)}
+.loc-field{display:flex;align-items:center;gap:10px;padding:12px;position:relative}
+.loc-field+.loc-field{border-top:1px solid var(--g200)}
+.loc-icon{width:10px;height:10px;border-radius:50%;flex-shrink:0;background:var(--black)}
+.loc-icon.dest{border-radius:2px}
+.loc-input{flex:1;border:none;background:transparent;font-size:.92rem;font-family:'Inter',sans-serif;color:var(--black);outline:none}
+.loc-input::placeholder{color:var(--g400)}
+.loc-btn{background:none;border:none;cursor:pointer;color:var(--g400);font-size:1rem;padding:2px;transition:.2s;flex-shrink:0}
+.loc-btn:hover{color:var(--black)}
+.dist-badge{font-size:.72rem;font-weight:600;color:#000;white-space:nowrap;flex-shrink:0;background:#e5e7eb;border-radius:50px;padding:2px 8px}
+.loc-field.input-active{background:rgba(0,0,0,.03);border-radius:12px}
+.sugg-drop{position:absolute;top:calc(100% + 2px);left:0;right:0;background:var(--white);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.13);z-index:9999;max-height:220px;overflow-y:auto;border:1px solid var(--g200)}
+.sugg-item{padding:11px 14px;cursor:pointer;font-size:.85rem;color:var(--g800);border-bottom:1px solid var(--g100);display:flex;align-items:flex-start;gap:8px}
+.sugg-item:last-child{border:none}
+.sugg-item:hover{background:var(--g50)}
+.sugg-item i{margin-top:2px;flex-shrink:0;color:var(--g400)}
+.d-none{display:none!important}
+.loc-error{font-size:.76rem;color:#dc2626;margin:-6px 0 8px 4px;display:none}
+.loc-error.show{display:block}
+.route-info-bar{background:var(--g50);border-radius:12px;padding:12px 16px;margin-bottom:14px;border:1px solid var(--g200);display:none;align-items:center;justify-content:space-between}
+.route-info-bar.show{display:flex}
+.ri-left{font-size:.8rem;color:var(--g600)}
+.ri-dist{font-size:1.1rem;font-weight:700;color:var(--black)}
+.ri-time{font-size:.75rem;color:var(--g400);margin-top:2px}
+.btn-search{width:100%;padding:15px;border-radius:12px;background:var(--black);color:var(--white);font-size:.95rem;font-weight:600;border:none;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif}
+.btn-search:hover{background:var(--g800);transform:translateY(-1px)}
+.create-acc{margin-top:16px;text-align:center;font-size:.82rem;color:var(--g400)}
+.create-acc a{color:var(--black);font-weight:600;text-decoration:none}
+.hero-map{position:relative;overflow:hidden;min-height:0;height:100%}
+#map{height:100%;width:100%;touch-action:none}
+/* MapLibre attribution — keep legal but invisible */
+.maplibregl-ctrl-attrib{display:none!important}
+.maplibregl-ctrl-logo{display:none!important}
+.map-hint{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:600;background:rgba(0,0,0,.72);color:#fff;border-radius:50px;padding:7px 18px;font-size:.78rem;font-weight:600;backdrop-filter:blur(8px);pointer-events:none;transition:opacity .4s;white-space:nowrap}
+.map-hint.hidden{opacity:0}
+.map-locate-btn{position:absolute;bottom:24px;right:14px;z-index:500;width:42px;height:42px;border-radius:50%;background:var(--white);border:none;box-shadow:0 2px 10px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.05rem;transition:all .2s}
+.map-locate-btn:hover{box-shadow:0 4px 16px rgba(0,0,0,.25)}
+/* Google-Maps teardrop pin */
+.sr-pin{cursor:pointer;animation:srPinDrop .38s cubic-bezier(.34,1.2,.64,1) both}
+@@keyframes srPinDrop{0%{transform:translateY(-28px) scale(.55);opacity:0}65%{transform:translateY(4px) scale(1.1)}85%{transform:translateY(-3px) scale(.97)}100%{transform:translateY(0) scale(1);opacity:1}}
+/* Route draw animation on the SVG path inside Leaflet (used for OSRM polyline overlay) */
+@@keyframes routeDraw{from{stroke-dashoffset:var(--rl,3000)}to{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     ABOUT / SIMULATION NOTICE OVERLAY — shown once per browser session
+     ══════════════════════════════════════════════════════════════════════ -->
+<div id="aboutOverlay" style="
+  position:fixed;inset:0;z-index:99999;
+  background:rgba(0,0,0,.72);
+  backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;
+  animation:aoFadeIn .35s ease both">
+<style>
+@@keyframes aoFadeIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.ao-card{
+  background:#fff;border-radius:20px;width:100%;max-width:1000px;
+  box-shadow:0 32px 80px rgba(0,0,0,.35);
+  font-family:'Inter',sans-serif;
+}
+/* ── Hero ── */
+.ao-hero{background:#000;color:#fff;padding:28px 36px 24px;border-radius:20px 20px 0 0}
+.ao-logo{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.ao-logo img{width:32px;height:32px;object-fit:contain;border-radius:7px}
+.ao-logo span{font-size:1.15rem;font-weight:700;letter-spacing:-.4px}
+.ao-hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:32px;margin-bottom:16px}
+.ao-hero-title{flex:1;min-width:0}
+.ao-hero-title h1{font-size:1.5rem;font-weight:700;line-height:1.2;letter-spacing:-.5px;margin-bottom:7px;white-space:nowrap}
+.ao-hero-title p{font-size:.82rem;color:rgba(255,255,255,.65);line-height:1.55;margin:0;max-width:460px}
+.ao-sim-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.22);border-radius:50px;padding:5px 13px;font-size:.73rem;font-weight:600;color:rgba(255,255,255,.88);white-space:nowrap;flex-shrink:0;align-self:flex-start}
+.ao-sim-badge::before{content:'';width:7px;height:7px;border-radius:50%;background:#facc15;flex-shrink:0;animation:aoPulse 1.5s infinite}
+@@keyframes aoPulse{0%,100%{box-shadow:0 0 0 3px rgba(250,204,21,.3)}50%{box-shadow:0 0 0 7px rgba(250,204,21,0)}}
+/* tech stack row in hero */
+.ao-stack{display:flex;flex-wrap:wrap;gap:6px;margin-top:0}
+.ao-tag{padding:4px 10px;border-radius:50px;font-size:.71rem;font-weight:600}
+.ao-tag-dark{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.82)}
+.ao-tag-light{background:#f3f4f6;border:1px solid #e5e7eb;color:#374151}
+/* ── Body ── */
+.ao-body{padding:22px 36px 18px;display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.ao-section{margin-bottom:18px}
+.ao-section:last-child{margin-bottom:0}
+.ao-section h3{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#9e9e9e;margin-bottom:10px}
+/* features */
+.ao-features{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ao-feat{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;background:#f8f8f8;border-radius:10px;border:1px solid #eee}
+.ao-feat-ic{width:26px;height:26px;border-radius:7px;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;font-size:.78rem;flex-shrink:0}
+.ao-feat-ic.amber{background:#f59e0b}
+.ao-feat-ic.blue{background:#0369a1}
+.ao-feat-ic.green{background:#16a34a}
+.ao-feat-ic.red{background:#dc2626}
+.ao-feat-ic.slate{background:#374151}
+.ao-feat-txt strong{display:block;font-size:.78rem;font-weight:700;color:#111;margin-bottom:1px;line-height:1.3}
+.ao-feat-txt span{font-size:.71rem;color:#666;line-height:1.4}
+/* accounts */
+.ao-accounts{display:flex;flex-direction:column;gap:7px}
+.ao-acc{padding:10px 13px;border-radius:10px;border:1.5px solid #e5e7eb;background:#fafafa}
+.ao-acc-role{font-size:.63rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}
+.ao-acc-role.admin{color:#7c3aed}
+.ao-acc-role.driver{color:#0369a1}
+.ao-acc-role.passenger{color:#16a34a}
+.ao-acc-fields{display:flex;gap:14px;flex-wrap:wrap}
+.ao-acc-line{font-size:.74rem;color:#374151}
+.ao-acc-line span{font-weight:700;color:#000}
+/* how-to list */
+.ao-howto{display:flex;flex-direction:column;gap:6px}
+.ao-howto li{font-size:.76rem;color:#444;line-height:1.5;padding-left:4px}
+.ao-howto li strong{color:#111}
+/* sim warning */
+.ao-sim-warn{margin:0 36px 18px;padding:11px 14px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:11px;display:flex;align-items:flex-start;gap:10px}
+.ao-sim-warn span{font-size:1rem;flex-shrink:0}
+.ao-sim-warn p{font-size:.75rem;color:#78350f;line-height:1.5;margin:0}
+.ao-sim-warn p strong{color:#000}
+/* footer */
+.ao-footer{padding:0 36px 22px;display:flex;align-items:center;gap:16px}
+.ao-btn-enter{padding:11px 26px;border-radius:10px;background:#000;color:#fff;font-size:.88rem;font-weight:700;border:none;cursor:pointer;font-family:'Inter',sans-serif;transition:.2s}
+.ao-btn-enter:hover{background:#222}
+.ao-skip{font-size:.75rem;color:#9e9e9e;cursor:pointer;background:none;border:none;font-family:inherit;padding:4px}
+.ao-skip:hover{color:#000}
+@@media(max-width:720px){
+  .ao-hero-top{flex-direction:column;gap:12px}
+  .ao-hero-title h1{white-space:normal}
+  .ao-body{grid-template-columns:1fr}
+  .ao-features{grid-template-columns:1fr}
+  .ao-hero,.ao-body,.ao-sim-warn,.ao-footer{padding-left:20px;padding-right:20px}
+  .ao-sim-warn{margin-left:0;margin-right:0}
+}
+</style>
+  <div class="ao-card">
+
+    <!-- ── Hero: single column, title + description left-aligned, tech tags row below ── -->
+    <div class="ao-hero">
+      <div class="ao-logo">
+        <img src="/logo/android-chrome-192x192.png" alt="SmartRide"/>
+        <span>SmartRide</span>
+      </div>
+      <div class="ao-hero-top">
+        <div class="ao-hero-title">
+          <h1>Intelligent ride-sharing, built for the real world</h1>
+          <p>A full-stack demo showcasing real-time GPS tracking, AI-assisted shared rides, OTP-verified trips, live driver-passenger chat, and a complete admin suite.</p>
+        </div>
+        <div class="ao-sim-badge">⬤&nbsp;Simulation — no real money or vehicles</div>
+      </div>
+      <div class="ao-stack" style="margin-top:14px">
+        <span class="ao-tag ao-tag-dark">ASP.NET Core 10</span>
+        <span class="ao-tag ao-tag-dark">Entity Framework Core</span>
+        <span class="ao-tag ao-tag-dark">SQL Server</span>
+        <span class="ao-tag ao-tag-dark">SignalR</span>
+        <span class="ao-tag ao-tag-dark">MapLibre GL JS</span>
+        <span class="ao-tag ao-tag-dark">OSRM Routing</span>
+        <span class="ao-tag ao-tag-dark">Nominatim</span>
+        <span class="ao-tag ao-tag-dark">Bootstrap 5</span>
+        <span class="ao-tag ao-tag-dark">SweetAlert2</span>
+        <span class="ao-tag ao-tag-dark">Chart.js</span>
+      </div>
+    </div>
+
+    <!-- ── Two-column body ── -->
+    <div class="ao-body">
+
+      <!-- LEFT: feature 2×3 grid -->
+      <div>
+        <div class="ao-section">
+          <h3>What this demo covers</h3>
+          <div class="ao-features">
+            <div class="ao-feat">
+              <div class="ao-feat-ic"><i class="bi bi-geo-alt-fill"></i></div>
+              <div class="ao-feat-txt"><strong>Virtual GPS simulation</strong><span>Set a testing location in Profile — overrides real GPS so you can demo from anywhere.</span></div>
+            </div>
+            <div class="ao-feat">
+              <div class="ao-feat-ic amber"><i class="bi bi-people-fill"></i></div>
+              <div class="ao-feat-txt"><strong>AI shared ride matching</strong><span>Overlapping routes matched automatically; fares split as passengers join.</span></div>
+            </div>
+            <div class="ao-feat">
+              <div class="ao-feat-ic blue"><i class="bi bi-shield-lock-fill"></i></div>
+              <div class="ao-feat-txt"><strong>OTP-verified boarding</strong><span>4-digit OTP shown to passenger; driver enters it to start the trip.</span></div>
+            </div>
+            <div class="ao-feat">
+              <div class="ao-feat-ic green"><i class="bi bi-chat-dots-fill"></i></div>
+              <div class="ao-feat-txt"><strong>Live in-trip chat</strong><span>Driver &amp; passenger message in real time via SignalR.</span></div>
+            </div>
+            <div class="ao-feat">
+              <div class="ao-feat-ic red"><i class="bi bi-exclamation-triangle-fill"></i></div>
+              <div class="ao-feat-txt"><strong>SOS emergency system</strong><span>Passenger triggers SOS → admin alerted, contacts notified.</span></div>
+            </div>
+            <div class="ao-feat">
+              <div class="ao-feat-ic slate"><i class="bi bi-graph-up-arrow"></i></div>
+              <div class="ao-feat-txt"><strong>Admin analytics</strong><span>Ride logs, driver verification, earnings, cabs, SOS dashboard.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: accounts + how-to -->
+      <div>
+        <div class="ao-section">
+          <h3>Demo accounts</h3>
+          <div class="ao-accounts">
+            <div class="ao-acc">
+              <div class="ao-acc-role admin"><i class="bi bi-person-badge-fill"></i> Admin</div>
+              <div class="ao-acc-fields">
+                <div class="ao-acc-line">Email: <span>admin@smartride.com</span></div>
+                <div class="ao-acc-line">Pass: <span>Admin@123</span></div>
+              </div>
+            </div>
+            <div class="ao-acc">
+              <div class="ao-acc-role driver"><i class="bi bi-car-front-fill"></i> Driver</div>
+              <div class="ao-acc-fields">
+                <div class="ao-acc-line">Email: <span>driver@smartride.com</span></div>
+                <div class="ao-acc-line">Pass: <span>Driver@123</span></div>
+              </div>
+            </div>
+            <div class="ao-acc">
+              <div class="ao-acc-role passenger"><i class="bi bi-person-fill"></i> Passenger</div>
+              <div class="ao-acc-fields">
+                <div class="ao-acc-line">Email: <span>user@smartride.com</span></div>
+                <div class="ao-acc-line">Pass: <span>User@123</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ao-section">
+          <h3>How to run a full simulation</h3>
+          <ol class="ao-howto" style="padding-left:16px">
+            <li><strong>Tab 1 — Driver:</strong> log in, set virtual location in Profile, go Online.</li>
+            <li><strong>Tab 2 — Passenger:</strong> log in, set virtual location, book a ride.</li>
+            <li>Driver accepts → car animates to pickup → enter OTP → trip starts.</li>
+            <li>For <strong>shared rides</strong>, open a 3rd tab as Passenger 2 with Shared On.</li>
+            <li><strong>Tab 4 — Admin:</strong> monitor logs, verify drivers, watch SOS alerts.</li>
+          </ol>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="ao-sim-warn">
+      <span>⚠️</span>
+      <p><strong>Simulation only.</strong> GPS is virtual — set yours in <em>Profile → Testing Location</em>. No real payments are processed. Ride animations run on a timer, not actual vehicle movement.</p>
+    </div>
+
+    <div class="ao-footer">
+      <button class="ao-btn-enter" onclick="dismissAbout()">Enter SmartRide &rarr;</button>
+      <button class="ao-skip" onclick="dismissAbout()">Skip</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// Show once per browser session
+(function(){
+  if(sessionStorage.getItem('sr_about_seen')==='1'){
+    document.getElementById('aboutOverlay').style.display='none';
+  }
+})();
+function dismissAbout(){
+  sessionStorage.setItem('sr_about_seen','1');
+  var el=document.getElementById('aboutOverlay');
+  el.style.transition='opacity .3s';
+  el.style.opacity='0';
+  setTimeout(function(){el.style.display='none';},300);
+}
+</script>
+
+<nav>
+  <a class="nav-logo" asp-controller="Home" asp-action="Index" style="display:flex;align-items:center;gap:8px"><img src="/logo/android-chrome-192x192.png" alt="" style="width:28px;height:28px;object-fit:contain;border-radius:6px">SmartRide</a>
+  <div class="nav-links" id="navLinks">
+    <a class="nav-link nav-link-active" asp-controller="Home" asp-action="Index">Ride</a>
+    <a class="nav-link" asp-controller="Home" asp-action="Drive">Drive</a>
+    <a class="nav-link" asp-controller="Home" asp-action="About">About</a>
+    <span class="nav-divider"></span>
+    <!-- Auth links injected by JS based on sessionStorage tabToken -->
+    <span id="navAuth"></span>
+  </div>
+</nav>
+<script>
+(function () {
+    var token = sessionStorage.getItem('tabToken');
+    var navAuth = document.getElementById('navAuth');
+    if (token) {
+        // Fetch the current session info to show the right dashboard link
+        fetch('/Account/SessionInfo', {
+            headers: { 'X-Tab-Session': token }
+        }).then(function(r){ return r.json(); }).then(function(d){
+            var dashUrl = d.role === 'Admin'  ? '/Admin/Dashboard?__tab=' + token
+                        : d.role === 'Driver' ? '/Driver/Dashboard?__tab=' + token
+                        : '/User/Dashboard?__tab=' + token;
+            navAuth.innerHTML =
+                '<a class="nav-link" href="' + dashUrl + '">Dashboard</a>' +
+                '<a class="nav-btn-signup" href="/User/Logout?__tab=' + token + '">Log out</a>';
+        }).catch(function(){
+            // Token may be stale — fall back to login
+            sessionStorage.removeItem('tabToken');
+            navAuth.innerHTML = '<a class="nav-link" href="/Account/Login">Log in</a><a class="nav-btn-signup" href="/Account/Register">Sign up</a>';
+        });
+    } else {
+        navAuth.innerHTML = '<a class="nav-link" href="/Account/Login">Log in</a><a class="nav-btn-signup" href="/Account/Register">Sign up</a>';
+    }
+})();
+</script>
+
+
+<div class="hero">
+  <div class="hero-panel">
+    <h1>Move the way you want</h1>
+    <div class="tab-row">
+      <span class="tab-pill">Book a Trip</span>
+    </div>
+    <div class="location-box">
+      <div class="loc-field" id="pickupField">
+        <span class="loc-icon pickup"></span>
+        <input class="loc-input" id="pickup" placeholder="Pick-up location" autocomplete="off"/>
+        <button class="loc-btn" onclick="locateUser()" title="Use my location"><i class="bi bi-crosshair2"></i></button>
+        <div id="pickupSuggestions" class="sugg-drop d-none"></div>
+      </div>
+      <div class="loc-field" id="destField">
+        <span class="loc-icon dest"></span>
+        <input class="loc-input" id="destination" placeholder="Drop-off location" autocomplete="off"/>
+        <span class="dist-badge d-none" id="distBadge"></span>
+        <div id="destSuggestions" class="sugg-drop d-none"></div>
+      </div>
+    </div>
+    <div class="loc-error" id="locError"></div>
+    <div class="route-info-bar" id="routeInfoBar">
+      <div>
+        <div class="ri-left">Shortest road route</div>
+        <div class="ri-time" id="routeTime">—</div>
+      </div>
+      <div class="ri-dist" id="routeDist">—</div>
+    </div>
+    <button class="btn-search" onclick="handleSearch()">Search</button>
+    <div class="create-acc">New to SmartRide? <a asp-controller="Account" asp-action="Register">Create account</a></div>
+  </div>
+
+  <div class="hero-map">
+    <div id="map"></div>
+    <div class="map-hint" id="mapHint">Click the map to set pickup location</div>
+    <button class="map-locate-btn" onclick="locateUser()" title="My location"><i class="bi bi-crosshair2"></i></button>
+  </div>
+</div>
+
+<!-- MapLibre GL JS — WebGL vector rendering, zero tile blocking -->
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="/js/testing-location.js"></script>
+<script>
+// ── State ─────────────────────────────────────────────────────────────────────
+var pickupCoords = null; // {lat,lng}
+var destCoords   = null;
+var activeInput  = null; // 'pickup' | 'dest'
+var pickupMarker = null; // maplibre Marker
+var destMarker   = null;
+var routeLineId  = 'route';
+var _hintTimer   = null;
+var _suggTimer   = {};
+var MIN_KM       = 2;
+
+// ── MapLibre GL map — OpenFreeMap Positron (vector, WebGL, black text) ────────
+// OpenFreeMap is 100% free, no API key, uses OSM data, smooth WebGL rendering.
+var map = new maplibregl.Map({
+  container:   'map',
+  style:       'https://tiles.openfreemap.org/styles/positron',
+  center:      [78.9629, 20.5937],
+  zoom:        4.5,
+  minZoom:     2,
+  maxZoom:     18,
+  attributionControl: false,
+  fadeDuration: 0,
+  scrollZoom:  { around: 'center' },
+  antialias:   false
+});
+map.scrollZoom.setWheelZoomRate(1 / 250);
+
+// Navigation control (zoom +/-)
+map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
+
+// Add route source + layer once map style loads
+map.on('load', function () {
+  map.addSource(routeLineId, {
+    type: 'geojson',
+    data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [] } }
+  });
+  map.addLayer({
+    id:     routeLineId,
+    type:   'line',
+    source: routeLineId,
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint:  { 'line-color': '#000', 'line-width': 5, 'line-opacity': 0 }
+  });
+});
+
+// ── Google Maps-style teardrop pin HTML ───────────────────────────────────────
+function makeYouAreHerePin() {
+  var wrap = document.createElement('div');
+  wrap.style.cssText = 'display:flex;flex-direction:column;align-items:center';
+  var lb = document.createElement('div');
+  lb.textContent = 'You are here';
+  lb.style.cssText = 'background:#000;color:#fff;font-size:.62rem;font-weight:700;padding:4px 10px;border-radius:50px;white-space:nowrap;margin-bottom:3px;box-shadow:0 2px 8px rgba(0,0,0,.25)';
+  wrap.appendChild(lb);
+  var inner = document.createElement('div');
+  inner.className = 'sr-pin';
+  inner.innerHTML =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="27" height="43" viewBox="0 0 27 43">' +
+      '<defs><filter id="pf" x="-40%" y="-20%" width="180%" height="160%">' +
+        '<feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="rgba(0,0,0,.3)"/>' +
+      '</filter></defs>' +
+      '<path d="M13.5 0C6.044 0 0 6.044 0 13.5c0 10.215 13.5 29.5 13.5 29.5S27 23.715 27 13.5C27 6.044 20.956 0 13.5 0z"' +
+      ' fill="#1a73e8" filter="url(#pf)"/>' +
+      '<circle cx="13.5" cy="13.5" r="5.5" fill="#fff"/>' +
+    '</svg>';
+  wrap.appendChild(inner);
+  return wrap;
+}
+
+function makePinEl(fill) {
+  var el = document.createElement('div');
+  el.style.cursor = 'pointer';
+  var inner = document.createElement('div');
+  inner.className = 'sr-pin';
+  inner.innerHTML =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="27" height="43" viewBox="0 0 27 43">' +
+      '<defs><filter id="pf2" x="-40%" y="-20%" width="180%" height="160%">' +
+        '<feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="rgba(0,0,0,.3)"/>' +
+      '</filter></defs>' +
+      '<path d="M13.5 0C6.044 0 0 6.044 0 13.5c0 10.215 13.5 29.5 13.5 29.5S27 23.715 27 13.5C27 6.044 20.956 0 13.5 0z"' +
+      ' fill="'+fill+'" filter="url(#pf2)"/>' +
+      '<circle cx="13.5" cy="13.5" r="5.5" fill="#fff"/>' +
+    '</svg>';
+  el.appendChild(inner);
+  return el;
+}
+
+// ── Haversine ─────────────────────────────────────────────────────────────────
+function haversine(lat1, lng1, lat2, lng2) {
+  var R = 6371, dLat = (lat2-lat1)*Math.PI/180, dLng = (lng2-lng1)*Math.PI/180;
+  var a = Math.sin(dLat/2)*Math.sin(dLat/2) +
+          Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*
+          Math.sin(dLng/2)*Math.sin(dLng/2);
+  return R*2*Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+// ── On-road check ─────────────────────────────────────────────────────────────
+async function isOnRoad(lat, lng) {
+  try {
+    var r = await fetch('https://router.project-osrm.org/nearest/v1/driving/'+lng+','+lat+'?number=1');
+    var d = await r.json();
+    if (d.code !== 'Ok' || !d.waypoints || !d.waypoints.length) return false;
+    var wp = d.waypoints[0].location;
+    return haversine(lat, lng, wp[1], wp[0]) < 0.6;
+  } catch(e) { return true; }
+}
+
+// ── Reverse geocode ───────────────────────────────────────────────────────────
+async function reverseGeocode(lat, lng) {
+  try {
+    var r = await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat='+lat+'&lon='+lng,{headers:{'Accept-Language':'en'}});
+    var d = await r.json();
+    var a = d.address||{};
+    var name = a.road||a.suburb||a.neighbourhood||d.display_name.split(',')[0];
+    var city = a.city||a.town||a.village||'';
+    return name+(city?', '+city:'');
+  } catch(e) { return lat.toFixed(5)+','+lng.toFixed(5); }
+}
+
+// ── Hint helper ───────────────────────────────────────────────────────────────
+function showHint(msg, duration) {
+  var el = document.getElementById('mapHint');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(_hintTimer);
+  if (duration) _hintTimer = setTimeout(function(){ el.classList.add('hidden'); }, duration);
+}
+
+// ── Error helpers ─────────────────────────────────────────────────────────────
+function showError(msg) {
+  var el = document.getElementById('locError');
+  el.textContent = msg; el.classList.add('show');
+  showHint(msg, 5000);
+}
+function clearError() {
+  document.getElementById('locError').classList.remove('show');
+}
+
+var _landingRouteDrawn = false;
+
+// ── Set pickup ────────────────────────────────────────────────────────────────
+async function setPickup(lat, lng, label, skipRoadCheck, youAreHere) {
+  if (!skipRoadCheck && !await isOnRoad(lat, lng)) {
+    showError('Pickup must be on a road. Select a location on land.');
+    return;
+  }
+  if (destCoords) {
+    var straight = haversine(lat, lng, destCoords.lat, destCoords.lng);
+    if (straight < MIN_KM) {
+      showError('Minimum trip distance is ' + MIN_KM + ' km. Pickup and drop-off must be at least ' + MIN_KM + ' km apart.');
+      return;
+    }
+  }
+  clearError();
+  pickupCoords = { lat: lat, lng: lng };
+  if (pickupMarker) pickupMarker.remove();
+  pickupMarker = new maplibregl.Marker({
+    element: youAreHere ? makeYouAreHerePin() : makePinEl('#1a73e8'),
+    anchor: 'bottom'
+  }).setLngLat([lng, lat]).addTo(map);
+  document.getElementById('pickup').value = label || await reverseGeocode(lat, lng);
+  if (destCoords) await drawRoute();
+  else showHint('Now click the map to set drop-off location', 4000);
+}
+
+// ── Set destination ───────────────────────────────────────────────────────────
+async function setDest(lat, lng, label, skipRoadCheck) {
+  if (!skipRoadCheck && !await isOnRoad(lat, lng)) {
+    showError('Drop-off must be on a road. Select a location on land.');
+    return;
+  }
+  if (pickupCoords) {
+    var straight = haversine(pickupCoords.lat, pickupCoords.lng, lat, lng);
+    if (straight < MIN_KM) {
+      showError('Minimum trip distance is ' + MIN_KM + ' km. Pickup and drop-off must be at least ' + MIN_KM + ' km apart.');
+      return;
+    }
+  }
+  clearError();
+  destCoords = { lat: lat, lng: lng };
+  if (destMarker) destMarker.remove();
+  destMarker = new maplibregl.Marker({ element: makePinEl('#ea4335'), anchor: 'bottom' })
+    .setLngLat([lng, lat]).addTo(map);
+  document.getElementById('destination').value = label || await reverseGeocode(lat, lng);
+  if (pickupCoords) await drawRoute();
+}
+
+// ── Draw route with animated reveal ──────────────────────────────────────────
+// Uses MapLibre's own GeoJSON layer — no SVG tricks, survives all zoom/pan.
+async function drawRoute() {
+  if (!pickupCoords || !destCoords) return;
+  try {
+    var url = 'https://router.project-osrm.org/route/v1/driving/' +
+      pickupCoords.lng + ',' + pickupCoords.lat + ';' +
+      destCoords.lng   + ',' + destCoords.lat   +
+      '?overview=full&geometries=geojson';
+    var res  = await fetch(url);
+    var data = await res.json();
+    if (data.code !== 'Ok' || !data.routes || !data.routes.length) {
+      showError('No drivable route found. Select locations accessible by road.');
+      return;
+    }
+    var route = data.routes[0];
+    var coords = route.geometry.coordinates; // [[lng,lat],...]
+    var km   = (route.distance / 1000).toFixed(1);
+    var mins = Math.round(route.duration / 60);
+    if (parseFloat(km) < MIN_KM) {
+      showError('Minimum trip distance is ' + MIN_KM + ' km. Road is only ' + km + ' km.');
+      if (map.getSource(routeLineId)) {
+        map.getSource(routeLineId).setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: [] } });
+        map.setPaintProperty(routeLineId, 'line-opacity', 0);
+      }
+      document.getElementById('routeInfoBar').classList.remove('show');
+      document.getElementById('distBadge').classList.add('d-none');
+      return;
+    }
+    clearError();
+
+    // Progressive draw — re-runs every time locations change
+    if (map.getSource(routeLineId)) {
+      var routeCoords = route.geometry.coordinates;
+      map.setPaintProperty(routeLineId, 'line-opacity', 1);
+      map.getSource(routeLineId).setData({
+        type: 'Feature',
+        geometry: { type: 'LineString', coordinates: [routeCoords[0]] }
+      });
+      var drawStart = null, drawDur = 1400, total = routeCoords.length;
+      function drawFrame(ts) {
+        if (!drawStart) drawStart = ts;
+        var t = Math.min((ts - drawStart) / drawDur, 1);
+        var count = Math.max(2, Math.floor(t * total));
+        map.getSource(routeLineId).setData({
+          type: 'Feature',
+          geometry: { type: 'LineString', coordinates: routeCoords.slice(0, count) }
+        });
+        if (t < 1) requestAnimationFrame(drawFrame);
+        else {
+          map.getSource(routeLineId).setData({
+            type: 'Feature',
+            geometry: { type: 'LineString', coordinates: routeCoords }
+          });
+        }
+      }
+      requestAnimationFrame(drawFrame);
+    }
+
+    if (!_landingRouteDrawn) {
+      var lngs = coords.map(function(c){ return c[0]; });
+      var lats  = coords.map(function(c){ return c[1]; });
+      map.fitBounds(
+        [[Math.min.apply(null,lngs), Math.min.apply(null,lats)],
+         [Math.max.apply(null,lngs), Math.max.apply(null,lats)]],
+        { padding: 70, duration: 600 }
+      );
+      _landingRouteDrawn = true;
+    }
+
+    // Info bar
+    document.getElementById('routeDist').textContent = km + ' km';
+    document.getElementById('routeTime').textContent = '~' + mins + ' min drive';
+    document.getElementById('routeInfoBar').classList.add('show');
+    var badge = document.getElementById('distBadge');
+    badge.textContent = km + ' km away';
+    badge.classList.remove('d-none');
+    document.getElementById('mapHint').classList.add('hidden');
+  } catch(e) { console.error(e); }
+}
+
+// ── Nominatim suggestions ─────────────────────────────────────────────────────
+function getSugg(q, listId, isPickup) {
+  clearTimeout(_suggTimer[listId]);
+  if (q.length < 2) { document.getElementById(listId).classList.add('d-none'); return; }
+  _suggTimer[listId] = setTimeout(function() {
+    var c = map.getCenter();
+    var vb = '&viewbox='+(c.lng-2)+','+(c.lat+2)+','+(c.lng+2)+','+(c.lat-2)+'&bounded=0';
+    fetch('https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(q)+'&limit=6&addressdetails=1'+vb, {headers:{'Accept-Language':'en'}})
+      .then(function(r){ return r.json(); })
+      .then(function(items) {
+        var el = document.getElementById(listId);
+        el.innerHTML = '';
+        if (!items.length) { el.classList.add('d-none'); return; }
+        items.forEach(function(item) {
+          var addr  = item.address || {};
+          var name  = addr.road || addr.suburb || addr.neighbourhood || item.display_name.split(',')[0];
+          var city  = addr.city || addr.town || addr.village || addr.county || '';
+          var state = addr.state || '';
+          var label = name + (city ? ', '+city : '') + (state ? ' · '+state : '');
+          var div   = document.createElement('div');
+          div.className = 'sugg-item';
+          div.innerHTML = '<i class="bi bi-geo-alt"></i><span>'+esc(label)+'</span>';
+          div.onclick = function() {
+            el.classList.add('d-none');
+            var lat = parseFloat(item.lat), lng = parseFloat(item.lon);
+            if (isPickup) setPickup(lat, lng, label, false);
+            else          setDest(lat, lng, label, false);
+          };
+          el.appendChild(div);
+        });
+        el.classList.remove('d-none');
+      }).catch(function(){});
+  }, 280);
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ── Map click ─────────────────────────────────────────────────────────────────
+map.on('click', function(e) {
+  var lat = e.lngLat.lat, lng = e.lngLat.lng;
+  if (activeInput === 'pickup')       setPickup(lat, lng, null, false);
+  else if (activeInput === 'dest')    setDest(lat, lng, null, false);
+  else if (!pickupCoords)             setPickup(lat, lng, null, false, true);
+  else if (!destCoords)               setDest(lat, lng, null, false);
+});
+
+// ── Input focus tracking ──────────────────────────────────────────────────────
+document.getElementById('pickup').addEventListener('focus', function(){
+  activeInput = 'pickup';
+  document.getElementById('pickupField').classList.add('input-active');
+  if (!pickupCoords) showHint('Click the map to set pickup location', 0);
+});
+document.getElementById('pickup').addEventListener('blur', function(){
+  document.getElementById('pickupField').classList.remove('input-active');
+});
+document.getElementById('destination').addEventListener('focus', function(){
+  activeInput = 'dest';
+  document.getElementById('destField').classList.add('input-active');
+  if (!destCoords) showHint('Click the map to set drop-off location', 0);
+});
+document.getElementById('destination').addEventListener('blur', function(){
+  document.getElementById('destField').classList.remove('input-active');
+});
+document.getElementById('pickup').addEventListener('input', function(e){ getSugg(e.target.value,'pickupSuggestions',true); });
+document.getElementById('destination').addEventListener('input', function(e){ getSugg(e.target.value,'destSuggestions',false); });
+document.addEventListener('click', function(e){
+  if (!e.target.closest('.loc-field'))
+    document.querySelectorAll('.sugg-drop').forEach(function(d){ d.classList.add('d-none'); });
+});
+
+// ── Locate user ───────────────────────────────────────────────────────────────
+function locateUser() {
+  if (!SmartRideLocation.isTestingActive() && !navigator.geolocation) return;
+  SmartRideLocation.getCurrentPosition(function(pos) {
+    var lat = pos.coords.latitude, lng = pos.coords.longitude;
+    if (destCoords) {
+      var straight = haversine(lat, lng, destCoords.lat, destCoords.lng);
+      if (straight < MIN_KM) {
+        showError('Minimum trip distance is ' + MIN_KM + ' km. Your location is too close to the drop-off.');
+        return;
+      }
+    }
+    map.flyTo({ center: [lng, lat], zoom: 14, duration: 900 });
+    setPickup(lat, lng, null, true, true);
+  }, function(){ showHint('Could not get your location', 3000); });
+}
+
+// ── Search → redirect to login with route params ──────────────────────────────
+function handleSearch() {
+  var pickup = document.getElementById('pickup').value.trim();
+  var dest   = document.getElementById('destination').value.trim();
+  if (!pickup || !dest) { showError('Please set both pickup and drop-off locations.'); return; }
+  if (!pickupCoords || !destCoords) { showError('Select locations from the map or suggestions.'); return; }
+  var p = new URLSearchParams();
+  p.set('pickup',      pickup);
+  p.set('destination', dest);
+  p.set('pickupLat',   pickupCoords.lat.toFixed(6));
+  p.set('pickupLng',   pickupCoords.lng.toFixed(6));
+  p.set('dropLat',     destCoords.lat.toFixed(6));
+  p.set('dropLng',     destCoords.lng.toFixed(6));
+  window.location.href = '/Account/Login?' + p.toString();
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', function() {
+  showHint('Click the map to set pickup location', 0);
+  locateUser();
+});
+</script>
+</body>
+</html>
+-

@@ -1,0 +1,125 @@
+@model IEnumerable<SmartRide.Models.DriverViewModel>
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SmartRide - Drivers</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--black:#000;--white:#fff;--g50:#f8f8f8;--g100:#eee;--g200:#e0e0e0;--g400:#9e9e9e;--g600:#616161}
+body{font-family:'Inter',sans-serif;background:var(--g50);color:var(--black);display:flex;height:100vh;overflow:hidden}
+.sidebar{width:220px;background:var(--white);border-right:1px solid var(--g100);display:flex;flex-direction:column;flex-shrink:0;height:100vh}
+.sb-logo{padding:22px 20px 18px;border-bottom:1px solid var(--g100);font-size:1.15rem;font-weight:700;letter-spacing:-.5px}
+.sb-nav{flex:1;padding:12px}
+.sb-link{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;font-size:.88rem;font-weight:500;color:var(--g600);text-decoration:none;margin-bottom:2px;transition:background .18s,color .18s,transform .18s;border:1.5px solid transparent}
+.sb-link i{font-size:1rem;width:18px;transition:transform .2s}
+.sb-link:hover{background:var(--g50);color:var(--black);transform:translateX(3px);border-color:var(--g100)}
+.sb-link:hover i{transform:scale(1.15)}
+.sb-link.active{background:var(--g50);color:var(--black);font-weight:600;border-color:var(--g200)}
+.sb-footer{padding:16px 12px;border-top:1px solid var(--g100)}
+.btn-logout{width:100%;padding:9px;border-radius:10px;border:1px solid var(--g200);background:transparent;font-size:.82rem;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;text-decoration:none;display:block;text-align:center;color:var(--black);transition:.2s}
+.btn-logout:hover{background:var(--black);color:var(--white);border-color:var(--black)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{padding:14px 28px;background:var(--white);border-bottom:1px solid var(--g100);display:flex;align-items:center;justify-content:space-between}
+.topbar h2{font-size:1.15rem;font-weight:700}
+.content{flex:1;overflow-y:auto;padding:24px 28px}
+.tbl-card{background:var(--white);border-radius:14px;border:1px solid var(--g100);overflow:hidden}
+.tbl-hd{padding:16px 20px;border-bottom:1px solid var(--g100);font-weight:700;font-size:.9rem}
+table{width:100%;border-collapse:collapse}
+th{padding:10px 16px;font-size:.74rem;font-weight:600;color:var(--g600);text-align:left;background:var(--g50);border-bottom:1px solid var(--g100)}
+td{padding:13px 16px;font-size:.85rem;border-bottom:1px solid var(--g100);vertical-align:middle}
+tr:last-child td{border:none}
+.drv-name{font-weight:600;margin-bottom:2px}
+.drv-email{font-size:.78rem;color:var(--g400)}
+.badge-ok{background:#eefbef;color:#1a7d2e;border-radius:50px;padding:3px 10px;font-size:.73rem;font-weight:600}
+.badge-pend{background:#fff7ed;color:#c2410c;border-radius:50px;padding:3px 10px;font-size:.73rem;font-weight:600}
+.badge-rej{background:#fef2f2;color:#dc2626;border-radius:50px;padding:3px 10px;font-size:.73rem;font-weight:600}
+.btn-del{padding:7px 14px;border-radius:50px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;font-size:.78rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:.2s}
+.btn-del:hover{background:#fee2e2}
+.btn-approve{padding:7px 12px;border-radius:50px;background:#eefbef;color:#1a7d2e;border:1px solid #c6f0ce;font-size:.78rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif}
+.btn-reject{padding:7px 12px;border-radius:50px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;font-size:.78rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif}
+.actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.nav-badge{margin-left:auto;background:var(--black);color:#fff;border-radius:50px;padding:1px 8px;font-size:.7rem;font-weight:700}
+.empty-state{text-align:center;padding:48px;color:var(--g400);font-size:.88rem}
+.empty-state i{font-size:2rem;display:block;margin-bottom:10px;opacity:.35}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sb-logo">SmartRide</div>
+  <nav class="sb-nav">
+    <a class="sb-link" asp-controller="Admin" asp-action="Dashboard"><i class="bi bi-grid"></i> Dashboard</a>
+    <a class="sb-link active" asp-controller="Admin" asp-action="Drivers"><i class="bi bi-person-check"></i> Drivers</a>
+    <a class="sb-link" asp-controller="Admin" asp-action="Passengers"><i class="bi bi-people"></i> Passengers</a>
+    <a class="sb-link" asp-controller="Admin" asp-action="RideLogs"><i class="bi bi-list-ul"></i> Ride Logs</a>
+    <a class="sb-link" asp-controller="Admin" asp-action="CabTypes"><i class="bi bi-car-front"></i> Cab Types</a>
+    <a class="sb-link" asp-controller="Admin" asp-action="SosDashboard"><i class="bi bi-exclamation-triangle"></i> SOS Alerts <span id="sos-nav-badge" class="nav-badge" style="@((ViewBag.ActiveSosCount as int? ?? 0) > 0 ? "" : "display:none")">@(ViewBag.ActiveSosCount ?? 0)</span></a>
+    <a class="sb-link" asp-controller="Admin" asp-action="Ratings"><i class="bi bi-star"></i> Ratings</a>
+  </nav>
+  <div class="sb-footer"><a class="btn-logout" asp-controller="Account" asp-action="Logout">Log out</a></div>
+</div>
+<div class="main">
+  <div class="topbar">
+    <h2>Manage Drivers</h2>
+    <span style="font-size:.82rem;color:var(--g600)">@(Model?.Count() ?? 0) drivers</span>
+  </div>
+  <div class="content">
+    <div class="tbl-card">
+      <div class="tbl-hd">All Drivers</div>
+      @if(Model != null && Model.Any()){
+        <table>
+          <thead><tr><th>#</th><th>Driver</th><th>License</th><th>Vehicle</th><th>Experience</th><th>Verification</th><th>Account</th><th></th></tr></thead>
+          <tbody>
+            @{ int i=1; }
+            @foreach(var d in Model){
+              var vst=d.IsVerified;
+              <tr>
+                <td style="color:var(--g400);font-weight:600">@i</td>
+                <td><div class="drv-name">@d.Name</div><div class="drv-email">@d.Email</div></td>
+                <td style="font-size:.82rem">@d.LicenseNo</td>
+                <td>@d.CarModel</td>
+                <td>@d.Experience yrs</td>
+                <td><span class="@(vst=="Approved"?"badge-ok":vst=="Rejected"?"badge-rej":"badge-pend")">@vst</span></td>
+                <td style="font-size:.82rem;color:var(--g600)">@d.AccountStatus</td>
+                <td>
+                  <div class="actions">
+                    @if(vst == "Pending"){
+                      <form asp-action="ApproveDriver" asp-route-id="@d.DriverId" method="post" style="display:inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="returnUrl" value="/Admin/Drivers" />
+                        <button type="submit" class="btn-approve"><i class="bi bi-check-lg"></i> Accept</button>
+                      </form>
+                      <form asp-action="RejectDriver" asp-route-id="@d.DriverId" method="post" style="display:inline" onsubmit="return confirm('Reject this driver?')">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="returnUrl" value="/Admin/Drivers" />
+                        <button type="submit" class="btn-reject"><i class="bi bi-x-lg"></i> Reject</button>
+                      </form>
+                    } else if(vst == "Rejected"){
+                      <form asp-action="ApproveDriver" asp-route-id="@d.DriverId" method="post" style="display:inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="returnUrl" value="/Admin/Drivers" />
+                        <button type="submit" class="btn-approve"><i class="bi bi-check-lg"></i> Accept</button>
+                      </form>
+                    }
+                    <form asp-action="DeleteDriver" asp-route-id="@d.DriverId" method="post" onsubmit="return confirm('Remove this driver?')">
+                      @Html.AntiForgeryToken()
+                      <button type="submit" class="btn-del"><i class="bi bi-trash"></i></button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              i++;
+            }
+          </tbody>
+        </table>
+      } else {
+        <div class="empty-state"><i class="bi bi-person-check"></i>No drivers registered</div>
+      }
+    </div>
+  </div>
+</div>
+</body>
+</html>

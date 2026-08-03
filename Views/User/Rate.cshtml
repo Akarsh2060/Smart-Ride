@@ -1,0 +1,400 @@
+@model SmartRide.Models.TripModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Rate Your Ride";
+}
+
+<style>
+    .rating-container {
+        max-width: 700px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .trip-summary-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        padding: 25px;
+        margin-bottom: 25px;
+        border: 1px solid #eee;
+    }
+
+    .trip-summary-card h5 {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid #ffc107;
+    }
+
+    .trip-detail-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 8px 0;
+        border-bottom: 1px solid #f5f5f5;
+        font-size: 0.9rem;
+    }
+
+    .trip-detail-row:last-child {
+        border-bottom: none;
+    }
+
+    .trip-detail-row i {
+        color: #ffc107;
+        font-size: 1rem;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    .trip-detail-label {
+        color: #888;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        min-width: 90px;
+        flex-shrink: 0;
+    }
+
+    .trip-detail-value {
+        color: #222;
+        font-weight: 500;
+        word-break: break-word;
+    }
+
+    .rating-form-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        padding: 25px;
+        border: 1px solid #eee;
+    }
+
+    .rating-form-card h5 {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid #ffc107;
+    }
+
+    /* Star widget */
+    .star-widget {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 6px;
+    }
+
+    .star-widget .star-btn {
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        font-size: 2.2rem;
+        color: #ddd;
+        transition: color 0.15s, transform 0.1s;
+        line-height: 1;
+    }
+
+    .star-widget .star-btn:hover,
+    .star-widget .star-btn.filled {
+        color: #ffc107;
+    }
+
+    .star-widget .star-btn:active {
+        transform: scale(0.9);
+    }
+
+    .star-label {
+        font-size: 0.82rem;
+        color: #888;
+        margin-bottom: 16px;
+        min-height: 18px;
+    }
+
+    .comment-area {
+        border: 1.5px solid #ddd;
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 0.9rem;
+        width: 100%;
+        resize: vertical;
+        font-family: inherit;
+        transition: border-color 0.2s;
+        min-height: 100px;
+    }
+
+    .comment-area:focus {
+        outline: none;
+        border-color: #ffc107;
+    }
+
+    .char-counter {
+        font-size: 0.78rem;
+        color: #999;
+        text-align: right;
+        margin-top: 4px;
+    }
+
+    .char-counter.warn {
+        color: #e67e22;
+    }
+
+    .char-counter.over {
+        color: #e74c3c;
+        font-weight: 600;
+    }
+
+    .btn-submit-rating {
+        background: #000;
+        color: #fff;
+        border: none;
+        padding: 13px 32px;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+        font-family: inherit;
+        transition: background 0.2s;
+        margin-top: 20px;
+    }
+
+    .btn-submit-rating:hover:not(:disabled) {
+        background: #333;
+    }
+
+    .btn-submit-rating:disabled {
+        background: #ccc;
+        color: #888;
+        cursor: not-allowed;
+    }
+
+    .already-rated-banner {
+        background: #fff3cd;
+        border: 1px solid #ffc107;
+        border-radius: 10px;
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: #856404;
+        margin-bottom: 20px;
+    }
+
+    .already-rated-banner i {
+        font-size: 1.3rem;
+        flex-shrink: 0;
+    }
+</style>
+
+<div class="rating-container">
+    <h2 class="mb-4">Rate Your Ride</h2>
+
+    @* TempData alerts *@
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+            <i class="bi bi-exclamation-circle-fill me-2"></i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @* Already-rated banner *@
+    @if (ViewBag.AlreadyRated == true)
+    {
+        <div class="already-rated-banner">
+            <i class="bi bi-star-fill"></i>
+            <span>You've already rated this trip.</span>
+        </div>
+    }
+
+    @* Trip summary *@
+    <div class="trip-summary-card">
+        <h5><i class="bi bi-receipt me-2"></i>Trip Summary</h5>
+
+        <div class="trip-detail-row">
+            <i class="bi bi-person-fill"></i>
+            <span class="trip-detail-label">Driver</span>
+            <span class="trip-detail-value">@ViewBag.DriverName</span>
+        </div>
+        <div class="trip-detail-row">
+            <i class="bi bi-geo-alt-fill"></i>
+            <span class="trip-detail-label">Pickup</span>
+            <span class="trip-detail-value">@ViewBag.PickupLocation</span>
+        </div>
+        <div class="trip-detail-row">
+            <i class="bi bi-flag-fill"></i>
+            <span class="trip-detail-label">Destination</span>
+            <span class="trip-detail-value">@ViewBag.Destination</span>
+        </div>
+        <div class="trip-detail-row">
+            <i class="bi bi-arrows-expand"></i>
+            <span class="trip-detail-label">Distance</span>
+            <span class="trip-detail-value">@ViewBag.Distance km</span>
+        </div>
+        <div class="trip-detail-row">
+            <i class="bi bi-currency-rupee"></i>
+            <span class="trip-detail-label">Fare</span>
+            <span class="trip-detail-value" style="font-weight: 700; color: #ffc107;">₹@ViewBag.TotalFare</span>
+        </div>
+        <div class="trip-detail-row">
+            <i class="bi bi-taxi-front-fill"></i>
+            <span class="trip-detail-label">Cab Type</span>
+            <span class="trip-detail-value">@ViewBag.CabType</span>
+        </div>
+    </div>
+
+    @* Rating form *@
+    <div class="rating-form-card">
+        <h5><i class="bi bi-star-half me-2"></i>Your Rating</h5>
+
+        <form method="post" action="/User/SubmitRating" id="ratingForm">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="TripId" value="@ViewBag.TripId" />
+            <input type="hidden" name="Stars" id="starsInput" value="0" />
+
+            <label class="form-label fw-semibold mb-2">How was your ride? <span class="text-danger">*</span></label>
+
+            <div class="star-widget" id="starWidget" role="group" aria-label="Star rating">
+                @for (int i = 1; i <= 5; i++)
+                {
+                    <button type="button"
+                            class="star-btn"
+                            data-value="@i"
+                            aria-label="@i star@(i > 1 ? "s" : "")"
+                            @(ViewBag.AlreadyRated == true ? "disabled" : "")>
+                        <i class="bi bi-star" id="star-icon-@i"></i>
+                    </button>
+                }
+            </div>
+
+            <div class="star-label" id="starLabel">Select a star rating</div>
+
+            <label class="form-label fw-semibold mt-2" for="commentInput">
+                Comment <span class="text-muted fw-normal">(optional)</span>
+            </label>
+            <textarea class="comment-area"
+                      id="commentInput"
+                      name="Comment"
+                      maxlength="500"
+                      placeholder="Share your experience…"
+                      rows="3"
+                      @(ViewBag.AlreadyRated == true ? "disabled" : "")></textarea>
+            <div class="char-counter" id="charCounter">500 characters remaining</div>
+
+            <button type="submit"
+                    class="btn-submit-rating"
+                    id="submitBtn"
+                    @(ViewBag.AlreadyRated == true ? "disabled" : "")>
+                <i class="bi bi-send-fill me-2"></i>Submit Rating
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var starLabels = ['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent'];
+            var selectedStars = 0;
+
+            var starBtns = document.querySelectorAll('#starWidget .star-btn');
+            var starsInput = document.getElementById('starsInput');
+            var starLabel = document.getElementById('starLabel');
+            var submitBtn = document.getElementById('submitBtn');
+            var ratingForm = document.getElementById('ratingForm');
+
+            // Highlight stars up to (and including) the given index
+            function highlightStars(count) {
+                starBtns.forEach(function (btn, idx) {
+                    var icon = btn.querySelector('i');
+                    if (idx < count) {
+                        icon.className = 'bi bi-star-fill';
+                        btn.classList.add('filled');
+                    } else {
+                        icon.className = 'bi bi-star';
+                        btn.classList.remove('filled');
+                    }
+                });
+            }
+
+            // Wire up click handlers on each star button
+            starBtns.forEach(function (btn) {
+                var val = parseInt(btn.getAttribute('data-value'), 10);
+
+                btn.addEventListener('click', function () {
+                    selectedStars = val;
+                    starsInput.value = val;
+                    highlightStars(val);
+                    starLabel.textContent = starLabels[val] || '';
+                    // Remove validation error styling once a star is chosen
+                    document.getElementById('starWidget').classList.remove('is-invalid-widget');
+                });
+
+                // Hover preview
+                btn.addEventListener('mouseenter', function () {
+                    highlightStars(val);
+                });
+                btn.addEventListener('mouseleave', function () {
+                    highlightStars(selectedStars);
+                });
+            });
+
+            // Character counter for comment textarea
+            var commentInput = document.getElementById('commentInput');
+            var charCounter = document.getElementById('charCounter');
+            var MAX_CHARS = 500;
+
+            commentInput.addEventListener('input', function () {
+                var remaining = MAX_CHARS - commentInput.value.length;
+                charCounter.textContent = remaining + ' character' + (remaining === 1 ? '' : 's') + ' remaining';
+
+                charCounter.classList.remove('warn', 'over');
+                if (remaining < 0) {
+                    charCounter.classList.add('over');
+                } else if (remaining < 50) {
+                    charCounter.classList.add('warn');
+                }
+            });
+
+            // Client-side validation before submit
+            ratingForm.addEventListener('submit', function (e) {
+                if (selectedStars < 1 || selectedStars > 5) {
+                    e.preventDefault();
+                    starLabel.textContent = 'Please select a star rating.';
+                    starLabel.style.color = '#e74c3c';
+                    document.getElementById('starWidget').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+                starLabel.style.color = '';
+
+                var comment = commentInput.value;
+                if (comment.length > MAX_CHARS) {
+                    e.preventDefault();
+                    charCounter.classList.add('over');
+                    commentInput.focus();
+                    return;
+                }
+
+                // Disable submit button to prevent double-submission
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Submitting…';
+            });
+        })();
+    </script>
+}

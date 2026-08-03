@@ -1,0 +1,30 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+## Publish output
+publish_output/
+SmartRide_Deploy*.zip
+SmartRide_SelfContained*.zip
+smartride_*.sql
+obj/_hashgen/
+
+## Secrets — never commit these
+.env
+appsettings.Development.json
+
+## Logs
+logs/
+*.log
+
+## OS
+.DS_Store
+Thumbs.db
+
+## Uploads (user-generated content, not source)
+wwwroot/Uploads/
+wwwroot/QrCodes/
+wwwroot/ProfilePics/
